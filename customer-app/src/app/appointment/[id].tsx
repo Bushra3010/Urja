@@ -74,7 +74,7 @@ export default function AppointmentDetail() {
             <Text style={font.bodyStrong}>{doctor.name}</Text>
             <Text style={[font.small, { color: colors.textMuted }]}>{doctor.specialization}</Text>
           </View>
-          <Badge label={a.status.toUpperCase()} tone={a.status === 'cancelled' ? 'danger' : a.status === 'completed' ? 'neutral' : 'success'} />
+          <Badge label={a.status === 'no_show' ? 'MISSED' : a.status.toUpperCase()} tone={a.status === 'cancelled' ? 'danger' : a.status === 'no_show' ? 'warning' : a.status === 'completed' ? 'neutral' : 'success'} />
         </Row>
         <Divider />
         <KeyValue k="Date" v={formatDate(a.date)} />

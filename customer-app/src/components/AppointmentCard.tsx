@@ -12,7 +12,7 @@ export function AppointmentCard({ a }: { a: Appointment }) {
   const t = useT();
   const doctor = doctors.find((d) => d.id === a.doctorId);
   const clinic = clinics.find((c) => c.id === a.clinicId);
-  const tone = a.status === 'cancelled' ? 'danger' : a.status === 'completed' ? 'neutral' : 'success';
+  const tone = a.status === 'cancelled' ? 'danger' : a.status === 'no_show' ? 'warning' : a.status === 'completed' ? 'neutral' : 'success';
   return (
     <Card onPress={() => router.push(`/appointment/${a.id}`)} style={{ gap: spacing.md }}>
       <Row style={{ alignItems: 'flex-start' }}>
@@ -21,7 +21,7 @@ export function AppointmentCard({ a }: { a: Appointment }) {
           <Text style={font.bodyStrong}>{doctor?.name}</Text>
           <Text style={[font.small, { color: colors.textMuted }]}>{doctor?.specialization}</Text>
         </View>
-        <Badge label={a.status.toUpperCase()} tone={tone} />
+        <Badge label={a.status === 'no_show' ? 'MISSED' : a.status.toUpperCase()} tone={tone} />
       </Row>
       <Row gap={spacing.lg} style={{ flexWrap: 'wrap' }}>
         <Row gap={4}>

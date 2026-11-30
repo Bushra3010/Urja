@@ -21,7 +21,7 @@ Demo login: any valid 10-digit mobile number, OTP **123456**. Or use “Browse a
 In dev builds, the payment sheet has a **[Dev] Simulate a failed payment** link and orders have
 **[Dev] Advance delivery status** to exercise retry and tracking flows.
 
-Checks: `npm run typecheck` · `npm run lint` · `npx tsx scripts/check-scheduling.ts` · `npx expo-doctor`
+Checks: `npm run typecheck` · `npm run lint` · `npx tsx ../shared/check-scheduling.ts` · `npx expo-doctor`
 
 ## Structure
 
@@ -45,6 +45,9 @@ src/
   theme/               Design tokens (colors, type, spacing, radius, shadow)
   types/               Domain models = the API contract for the backend
 ```
+
+`src/types`, `src/services/scheduling.ts`, `src/utils/format.ts` and `src/data/catalog.ts` re-export from
+[`../shared`](../shared), which the Doctor Panel uses too.
 
 ## Requirement coverage notes
 

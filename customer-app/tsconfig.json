@@ -3,13 +3,9 @@
   "compilerOptions": {
     "strict": true,
     "paths": {
-      "@/*": [
-        "./src/*"
-      ]
+      "@/*": ["./src/*"],
+      "@urja/shared/*": ["../shared/*"]
     }
   },
-  "exclude": [
-    "scripts",
-    "node_modules"
-  ]
+  "exclude": ["scripts", "node_modules"]
 }
