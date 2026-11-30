@@ -5,6 +5,7 @@
  */
 import { clinics, products } from '@urja/shared/catalog';
 import { fromISODate, toISODate } from '@urja/shared/format';
+import { payoutFor } from '@urja/shared/payouts';
 import { generateSlots, worksOn } from '@urja/shared/scheduling';
 import type {
   AppNotification,
@@ -260,15 +261,13 @@ export function seedForDoctor(doctor: Doctor, now = new Date()): DoctorSeed {
     const from = new Date(to.getFullYear(), to.getMonth(), to.getDate() - 6);
     const fromIso = toISODate(from);
     const toIso = toISODate(to);
-    const amount = appointments
-      .filter((a) => a.status === 'completed' && a.paymentStatus === 'paid' && a.date >= fromIso && a.date <= toIso)
-      .reduce((s, a) => s + a.fee, 0);
+    const amount = payoutFor(appointments, doctor.id, fromIso, toIso).net;
     payouts.push({
       id: `PO-${toIso.replace(/-/g, '')}`,
       doctorId: doctor.id,
       periodFrom: fromIso,
       periodTo: toIso,
-      amount: Math.round(amount * (1 - PLATFORM_FEE)),
+      amount,
       status: w === 1 ? 'scheduled' : 'paid',
       ...(w === 1 ? {} : { reference: `UTR${toIso.replace(/-/g, '')}${doctor.id.toUpperCase()}`, paidOn: toISODate(new Date(to.getTime() + 2 * 86400000)) }),
     });
@@ -286,8 +285,8 @@ export function seedForDoctor(doctor: Doctor, now = new Date()): DoctorSeed {
   return { patients, appointments, prescriptions, reports, reviews, payouts, notifications, templates: defaultTemplates };
 }
 
-/** Share of online consultation fees retained by URJA. Placeholder until the business sets it in the Admin Panel. */
-export const PLATFORM_FEE = 0.1;
+/** Re-exported for screens; the rule itself lives in shared/payouts so Admin payouts agree. */
+export { PLATFORM_FEE } from '@urja/shared/payouts';
 
 export const isoAddDays = (iso: string, days: number) => {
   const d = fromISODate(iso);

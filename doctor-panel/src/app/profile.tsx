@@ -24,7 +24,7 @@ export default function Profile() {
     if (!Number.isFinite(on) || !Number.isFinite(off) || on < 0 || off < 0) return showMessage('Check the fees', 'Fees must be numbers.');
     if (!langs.length) return showMessage('Pick at least one language');
     const requests = [];
-    if (on !== me.fees.online || off !== me.fees.offline) requests.push({ field: 'fees' as const, from: `Online ${rupees(me.fees.online)} / Clinic ${rupees(me.fees.offline)}`, to: `Online ${rupees(on)} / Clinic ${rupees(off)}` });
+    if (on !== me.fees.online || off !== me.fees.offline) requests.push({ field: 'fees' as const, from: `Online ${rupees(me.fees.online)} / Clinic ${rupees(me.fees.offline)}`, to: `Online ${rupees(on)} / Clinic ${rupees(off)}`, proposedFees: { online: on, offline: off } });
     if (qualification.trim() !== me.qualification) requests.push({ field: 'qualification' as const, from: me.qualification, to: qualification.trim() });
     updateProfile({ about: about.trim(), languages: langs }, requests);
     showMessage('Profile saved', requests.length ? 'Fee and qualification changes go live after URJA Admin approves them.' : undefined);

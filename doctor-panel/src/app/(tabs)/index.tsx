@@ -6,6 +6,7 @@ import { AppointmentRow, clinicName, Columns, ModeBadge, StatCard } from '@/comp
 import { Avatar, Badge, Button, Card, EmptyState, Icon, Notice, Row, Screen, SectionHeader } from '@/components/ui';
 import { useT } from '@/i18n';
 import { PLATFORM_FEE } from '@/services/seed';
+import { paidAtClinic } from '@urja/shared/payouts';
 import { useDoctor, useMe } from '@/store/DoctorStore';
 import { colors, font, spacing } from '@/theme';
 import { formatDate, formatTime, initials, rupees, toISODate } from '@urja/shared/format';
@@ -29,8 +30,9 @@ export default function Dashboard() {
   const next = queue[0];
   const since = toISODate(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 29));
   const monthEarn = appointments
-    .filter((a) => a.date >= since && a.date <= today && a.status === 'completed')
-    .reduce((s, a) => s + (a.paymentStatus === 'paid' && a.mode === 'online' ? a.fee * (1 - PLATFORM_FEE) : a.fee), 0);
+    .filter((a) => a.date >= since && a.date <= today && a.status === 'completed' && a.paymentStatus === 'paid')
+    // Same rule as the Earnings screen and Admin payouts: URJA keeps its fee on what it collected.
+    .reduce((s, a) => s + (paidAtClinic(a) ? a.fee : a.fee * (1 - PLATFORM_FEE)), 0);
   const unread = notifications.filter((n) => !n.read).length;
   const stranded = strandedAppointments(me, appointments, now);
   const pending = changeRequests.filter((r) => r.status === 'pending');

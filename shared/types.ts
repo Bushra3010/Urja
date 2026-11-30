@@ -21,6 +21,8 @@ export interface Clinic {
   phone: string;
   lat: number;
   lng: number;
+  /** Closed clinics stay on record (past bookings) but take no new bookings. Missing = open. */
+  active?: boolean;
 }
 
 /** A doctor's recurring presence at one clinic. Adding a new location = adding a schedule. */
@@ -121,6 +123,8 @@ export interface Review {
   rating: number;
   comment: string;
   date: string;
+  /** Hidden by Admin moderation. */
+  hidden?: boolean;
 }
 
 export interface Product {
@@ -146,6 +150,10 @@ export interface Product {
   tags: string[];
   /** Shown discreetly (plain packaging note) */
   discreet?: boolean;
+  /** Units on hand (Admin inventory). inStock is derived from this when present. */
+  stock?: number;
+  /** Hidden from the store when false (Admin). Missing = listed. */
+  listed?: boolean;
 }
 
 export interface CartItem {
@@ -160,6 +168,11 @@ export interface Coupon {
   value: number;
   minOrder: number;
   maxDiscount?: number;
+  /** Admin-managed. Missing = active, no expiry. */
+  active?: boolean;
+  validTill?: string; // YYYY-MM-DD
+  firstOrderOnly?: boolean;
+  usedCount?: number;
 }
 
 export interface Address {
@@ -203,6 +216,11 @@ export interface Order {
   status: OrderStatus;
   timeline: { status: OrderStatus; at: string }[];
   createdAt: string;
+  customerId?: ID;
+  /** Set by Admin at dispatch. */
+  shipment?: { courier: string; awb: string };
+  cancelReason?: string;
+  returnReason?: string;
 }
 
 export interface Transaction {
@@ -353,6 +371,7 @@ export interface DoctorReview {
   comment: string;
   date: string;
   reply?: string;
+  hidden?: boolean;
 }
 
 export interface Payout {
@@ -384,9 +403,86 @@ export interface AccessLogEntry {
 /** Changes that need Admin approval before going live on the customer app. */
 export interface ProfileChangeRequest {
   id: ID;
+  doctorId?: ID;
+  /** Admin's note when rejecting. */
+  note?: string;
   field: 'fees' | 'qualification' | 'specialization';
   from: string;
   to: string;
+  /** Machine-readable new fees for a 'fees' request (from/to are display text). */
+  proposedFees?: { online: number; offline: number };
   status: 'pending' | 'approved' | 'rejected';
+  at: string;
+}
+
+// ---------------------------------------------------------------------------
+// Admin-side models (Admin Panel, Phase 4). Admin sees bookings, orders and payments, but never
+// medical records: prescriptions, reports and consult notes stay between patient and doctor.
+// ---------------------------------------------------------------------------
+
+/** Login + lifecycle of a doctor's account. The public profile is the Doctor record. */
+export interface DoctorAccount {
+  doctorId: ID;
+  phone: string;
+  email: string;
+  /** invited: created by Admin, not signed in yet. suspended: hidden from booking, can't sign in. */
+  status: 'invited' | 'active' | 'suspended';
+  registrationNo: string; // state Ayurveda council registration
+  verified: boolean;
+  joinedOn: string;
+  bank?: { name: string; accountLast4: string; ifsc: string };
+}
+
+export interface Customer {
+  id: ID;
+  name: string;
+  phone: string;
+  email?: string;
+  city?: string;
+  joinedOn: string;
+  status: 'active' | 'blocked';
+  blockReason?: string;
+}
+
+export interface SupportTicket {
+  id: ID;
+  from: { kind: 'customer' | 'doctor'; id: ID; name: string };
+  subject: string;
+  category: 'appointment' | 'order' | 'payment' | 'account' | 'other';
+  refId?: ID; // appointment or order the ticket is about
+  status: 'open' | 'waiting' | 'resolved';
+  priority: 'normal' | 'high';
+  messages: { from: 'user' | 'admin'; text: string; at: string }[];
+  createdAt: string;
+}
+
+export interface Refund {
+  id: ID;
+  refType: 'order' | 'appointment';
+  refId: ID;
+  amount: number;
+  method: PaymentMethodId;
+  reason: string;
+  status: 'pending' | 'processed';
+  createdAt: string;
+  processedAt?: string;
+}
+
+export interface Broadcast {
+  id: ID;
+  audience: 'all_customers' | 'city' | 'doctors';
+  cityId?: ID;
+  title: string;
+  body: string;
+  sentAt: string;
+  recipients: number;
+}
+
+/** Audit trail of every Admin action (read by Super Admin). */
+export interface AdminAction {
+  id: ID;
+  admin: string;
+  action: string;
+  target: string;
   at: string;
 }

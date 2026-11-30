@@ -4,14 +4,29 @@
     {
       "name": "urja-web",
       "runtimeExecutable": "sh",
-      "runtimeArgs": ["-c", "cd customer-app && npx expo start --web --port 8081"],
+      "runtimeArgs": [
+        "-c",
+        "cd customer-app && npx expo start --web --port 8081"
+      ],
       "port": 8081
     },
     {
       "name": "urja-doctor-web",
       "runtimeExecutable": "sh",
-      "runtimeArgs": ["-c", "cd doctor-panel && npx expo start --web --port 8082"],
+      "runtimeArgs": [
+        "-c",
+        "cd doctor-panel && npx expo start --web --port 8082"
+      ],
       "port": 8082
+    },
+    {
+      "name": "urja-admin-web",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": [
+        "-c",
+        "cd admin-panel && npx expo start --web --port 8083"
+      ],
+      "port": 8083
     }
   ]
 }
