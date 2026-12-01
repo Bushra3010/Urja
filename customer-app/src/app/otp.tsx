@@ -7,7 +7,7 @@ import { Button, Header, Notice, Screen } from '@/components/ui';
 import { useT } from '@/i18n';
 import { requestOtp, verifyOtp } from '@/services/auth';
 import { useApp } from '@/store/AppStore';
-import { colors, font, radius, spacing } from '@/theme';
+import { colors, ff, font, radius, spacing } from '@/theme';
 
 const LEN = 6;
 
@@ -46,7 +46,7 @@ export default function Otp() {
     <Screen>
       <Header title={t('verifyOtp')} />
       <Text style={[font.body, { color: colors.textMuted }]}>
-        {t('enterOtp')} <Text style={{ color: colors.text, fontWeight: '700' }}>+91 {phone}</Text>
+        {t('enterOtp')} <Text style={{ color: colors.text, fontWeight: '700', fontFamily: ff('700') }}>+91 {phone}</Text>
       </Text>
 
       <Pressable onPress={() => inputRef.current?.focus()} style={styles.boxes}>

@@ -1,13 +1,15 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { useNames } from '@/components/admin';
-import { appointmentStatus, Bars, Columns, DataTable, PageHeader, StatCard } from '@/components/common';
+import { appointmentStatus, Bars, Columns, DataTable, StatCard } from '@/components/common';
 import { Badge, Card, Icon, Row, Screen, SectionHeader } from '@/components/ui';
 import { allStranded, countsAsSale, lastNDays, looksFlagged, lowStock, payoutsDue, salesByDay, suspendedWithBookings } from '@/services/metrics';
+import { brandImages } from '@/data/images';
 import { useAdmin } from '@/store/AdminStore';
-import { colors, font, spacing } from '@/theme';
+import { colors, ff, font, gradients, radius, spacing } from '@/theme';
 import { formatDate, formatTime, rupees, toISODate } from '@urja/shared/format';
 import type { Appointment } from '@urja/shared/types';
 
@@ -57,7 +59,30 @@ export default function Dashboard() {
 
   return (
     <Screen>
-      <PageHeader title="Dashboard" subtitle={`${formatDate(today)} · signed in as ${s.user?.name}`} />
+      <Row style={{ justifyContent: 'space-between' }}>
+        <View style={{ flex: 1 }}>
+          <Text style={[font.small, { color: colors.textMuted }]}>नमस्कार · {formatDate(today)}</Text>
+          <Text style={styles.name} numberOfLines={1}>{s.user?.name ?? 'Admin'}</Text>
+        </View>
+        <Image source={brandImages.logoSmall} style={styles.logo} resizeMode="contain" accessibilityLabel="Urja Ayurved Center" />
+      </Row>
+
+      <LinearGradient colors={gradients.hero} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.hero}>
+        <View style={{ flex: 1, gap: 4 }}>
+          <Text style={[font.small, { color: 'rgba(255,255,255,0.85)' }]}>Sales, last 30 days</Text>
+          <Text style={styles.heroTitle}>{rupees(total30)}</Text>
+          <Text style={[font.small, { color: 'rgba(255,255,255,0.9)' }]}>
+            {todays.length} appointments · {ordersToday.length} orders today
+          </Text>
+          <Pressable onPress={() => router.push('/payments')} style={styles.heroBtn} accessibilityRole="button">
+            <Text style={[font.smallStrong, { color: '#fff' }]}>View payments</Text>
+            <Icon name="arrow-right" size={16} color="#fff" />
+          </Pressable>
+        </View>
+        <View style={styles.heroIcon}>
+          <Icon name="chart-line" size={60} color="rgba(255,255,255,0.9)" />
+        </View>
+      </LinearGradient>
 
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md }}>
         <StatCard icon="calendar-today" label="Appointments today" value={String(todays.length)} hint={`${todays.filter((a) => a.status === 'completed').length} completed`} onPress={() => router.push('/appointments')} />
@@ -117,3 +142,12 @@ export default function Dashboard() {
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  name: { fontSize: 24, fontWeight: '800', fontFamily: ff('800'), color: colors.text, letterSpacing: -0.3 },
+  logo: { width: 110, height: 54 },
+  hero: { flexDirection: 'row', alignItems: 'center', borderRadius: radius.xl, padding: spacing.xl, overflow: 'hidden' },
+  heroTitle: { color: '#fff', fontSize: 28, fontWeight: '800', fontFamily: ff('800') },
+  heroBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', backgroundColor: colors.accent, paddingHorizontal: spacing.md, paddingVertical: 8, borderRadius: radius.pill, marginTop: spacing.sm },
+  heroIcon: { width: 100, height: 100, borderRadius: 50, backgroundColor: 'rgba(255,255,255,0.14)', alignItems: 'center', justifyContent: 'center' },
+});

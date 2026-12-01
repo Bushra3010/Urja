@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { Text, View } from 'react-native';
 
 import { clinics, doctors } from '@/data/catalog';
+import { doctorPhoto } from '@/data/images';
 import { useT } from '@/i18n';
 import { colors, font, spacing } from '@/theme';
 import type { Appointment } from '@/types';
@@ -16,7 +17,7 @@ export function AppointmentCard({ a }: { a: Appointment }) {
   return (
     <Card onPress={() => router.push(`/appointment/${a.id}`)} style={{ gap: spacing.md }}>
       <Row style={{ alignItems: 'flex-start' }}>
-        <Avatar label={initials(doctor?.name ?? '?')} size={48} />
+        <Avatar label={initials(doctor?.name ?? '?')} size={48} source={doctor ? doctorPhoto(doctor.id) : undefined} />
         <View style={{ flex: 1 }}>
           <Text style={font.bodyStrong}>{doctor?.name}</Text>
           <Text style={[font.small, { color: colors.textMuted }]}>{doctor?.specialization}</Text>

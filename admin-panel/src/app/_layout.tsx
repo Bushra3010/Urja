@@ -1,10 +1,11 @@
+import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { ActivityIndicator, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { AdminStoreProvider, useAdmin } from '@/store/AdminStore';
-import { colors } from '@/theme';
+import { colors, fontFiles } from '@/theme';
 
 const PRIVATE_SCREENS = [
   '(tabs)',
@@ -23,7 +24,9 @@ const PRIVATE_SCREENS = [
 
 function RootNavigator() {
   const { hydrated, signedIn } = useAdmin();
-  if (!hydrated) {
+  // Urbanist is the brand font; if it fails to load we still render with the system font.
+  const [fontsLoaded, fontError] = useFonts(fontFiles);
+  if (!hydrated || (!fontsLoaded && !fontError)) {
     return (
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.background }}>
         <ActivityIndicator color={colors.primary} />

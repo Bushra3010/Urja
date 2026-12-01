@@ -1,14 +1,15 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { Redirect, router } from 'expo-router';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useWide } from '@/components/common';
+import { brandImages } from '@/data/images';
 import { Button, Icon, Input, Notice, Row } from '@/components/ui';
 import { checkPassword, DEMO_EMAIL, DEMO_OTP, DEMO_PASSWORD, isValidEmail, verifyCode } from '@/services/auth';
 import { useAdmin } from '@/store/AdminStore';
-import { colors, font, gradients, radius, spacing } from '@/theme';
+import { colors, font, radius, spacing } from '@/theme';
 
 export default function Login() {
   const wide = useWide();
@@ -54,19 +55,19 @@ export default function Login() {
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={['top', 'bottom']}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
         <ScrollView contentContainerStyle={[styles.wrap, wide && styles.wrapWide]} keyboardShouldPersistTaps="handled">
-          <LinearGradient colors={gradients.hero} style={[styles.brand, wide && styles.brandWide]}>
-            <Row>
-              <Icon name="leaf" size={30} color={colors.accent} />
-              <Text style={[font.h1, { color: '#fff', letterSpacing: 4 }]}>URJA</Text>
-            </Row>
-            <Text style={[font.h2, { color: '#fff' }]}>Admin Panel</Text>
-            <Text style={[font.body, { color: 'rgba(255,255,255,0.85)' }]}>Run day-to-day operations: bookings, orders, doctors, payments and support.</Text>
+          <LinearGradient colors={['#FFF9E6', '#FFFFFF']} style={[styles.brand, wide && styles.brandWide]}>
+            <Image source={brandImages.logo} style={wide ? styles.logoWide : styles.logo} resizeMode="contain" accessibilityLabel="Urja Ayurved Center" />
+            <View style={styles.pill}>
+              <Icon name="shield-account" size={16} color="#fff" />
+              <Text style={[font.smallStrong, { color: '#fff' }]}>Admin Panel</Text>
+            </View>
+            <Text style={[font.body, { color: colors.textMuted, textAlign: wide ? 'left' : 'center' }]}>Run day-to-day operations: bookings, orders, doctors, payments and support.</Text>
             {wide ? (
-              <View style={{ gap: spacing.sm, marginTop: spacing.lg }}>
+              <View style={{ gap: spacing.sm, marginTop: spacing.md }}>
                 {['Appointments across every doctor and clinic', 'Order fulfilment, returns and refunds', 'Doctor onboarding, approvals and payouts', 'Store catalogue, coupons and content'].map((x) => (
                   <Row key={x}>
-                    <Icon name="check-circle" size={18} color={colors.accent} />
-                    <Text style={[font.body, { color: '#fff' }]}>{x}</Text>
+                    <Icon name="check-circle" size={18} color={colors.primary} />
+                    <Text style={[font.body, { color: colors.text }]}>{x}</Text>
                   </Row>
                 ))}
               </View>
@@ -95,7 +96,7 @@ export default function Login() {
             )}
 
             <Notice icon="shield-lock-outline" text="Admin accounts are created by URJA Super Admin. Forgot your password? Ask your Super Admin to reset it." />
-            {__DEV__ ? (
+            {__DEV__ || process.env.EXPO_PUBLIC_DEMO === "1" ? (
               <Text style={[font.small, { color: colors.textFaint }]}>
                 [Demo] {DEMO_EMAIL} / {DEMO_PASSWORD}, then code {DEMO_OTP}.
               </Text>
@@ -110,7 +111,10 @@ export default function Login() {
 const styles = StyleSheet.create({
   wrap: { padding: spacing.lg, gap: spacing.xl, flexGrow: 1 },
   wrapWide: { flexDirection: 'row', alignItems: 'stretch', padding: spacing.xxxl, gap: spacing.xxxl, maxWidth: 1080, width: '100%', alignSelf: 'center' },
-  brand: { borderRadius: radius.xl, padding: spacing.xxl, gap: spacing.sm },
-  brandWide: { flex: 1, justifyContent: 'center', padding: spacing.xxxl },
+  brand: { borderRadius: radius.xl, padding: spacing.xl, gap: spacing.md, alignItems: 'center', borderWidth: 1, borderColor: '#F3E8C4' },
+  logo: { width: 210, height: 128 },
+  logoWide: { width: 300, height: 180 },
+  pill: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.primary, paddingHorizontal: spacing.md, paddingVertical: 6, borderRadius: radius.pill },
+  brandWide: { flex: 1, justifyContent: 'center', alignItems: 'flex-start', padding: spacing.xxxl },
   form: { gap: spacing.lg, justifyContent: 'center' },
 });

@@ -1,0 +1,97 @@
+/**
+ * Bottom bar from the style reference: icon-only tabs, active tab in yellow with a dot,
+ * and a raised charcoal "+" in the middle that starts a new booking.
+ */
+import { router, Tabs } from 'expo-router';
+import type React from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { colors } from '@/theme';
+import { Icon } from './ui';
+
+type TabBarProps = Parameters<NonNullable<React.ComponentProps<typeof Tabs>['tabBar']>>[0];
+
+/** Tabs shown in the bar, in order. The "+" sits between the first two and the last two. */
+const ITEMS: { name: string; icon: string; iconActive: string; label: string }[] = [
+  { name: 'index', icon: 'home-outline', iconActive: 'home', label: 'Home' },
+  { name: 'doctors', icon: 'stethoscope', iconActive: 'stethoscope', label: 'Consult' },
+  { name: 'shop', icon: 'shopping-outline', iconActive: 'shopping', label: 'Products' },
+  { name: 'profile', icon: 'account-outline', iconActive: 'account', label: 'Profile' },
+];
+
+/** The "+" opens booking with the lead doctor preselected; the doctor can be changed there. */
+const NEW_BOOKING = { pathname: '/book/[doctorId]', params: { doctorId: 'd1', mode: 'online' } } as const;
+
+export function TabBar({ state, emitter, navigateToTab }: TabBarProps) {
+  const insets = useSafeAreaInsets();
+  const activeName = state.routes[state.index]?.name;
+
+  const tab = (item: (typeof ITEMS)[number]) => {
+    const route = state.routes.find((r) => r.name === item.name);
+    if (!route) return null;
+    const focused = activeName === item.name;
+    const onPress = () => {
+      const event = emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
+      if (!focused && !event.defaultPrevented) navigateToTab(route.key);
+    };
+    return (
+      <Pressable
+        key={item.name}
+        onPress={onPress}
+        style={styles.item}
+        accessibilityRole="tab"
+        accessibilityLabel={item.label}
+        accessibilityState={{ selected: focused }}
+        hitSlop={4}
+      >
+        <Icon name={focused ? item.iconActive : item.icon} size={27} color={focused ? colors.accent : '#9AA0A5'} />
+        <View style={[styles.dot, focused && { backgroundColor: colors.text }]} />
+      </Pressable>
+    );
+  };
+
+  return (
+    <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, 10) }]}>
+      {ITEMS.slice(0, 2).map(tab)}
+      <View style={styles.item}>
+        <Pressable
+          onPress={() => router.push(NEW_BOOKING)}
+          style={({ pressed }) => [styles.fab, pressed && { transform: [{ scale: 0.95 }] }]}
+          accessibilityRole="button"
+          accessibilityLabel="Book a new appointment"
+        >
+          <Icon name="plus" size={32} color="#fff" />
+        </Pressable>
+      </View>
+      {ITEMS.slice(2).map(tab)}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  bar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: colors.surface,
+    paddingTop: 10,
+    paddingHorizontal: 8,
+    borderTopLeftRadius: 26,
+    borderTopRightRadius: 26,
+    boxShadow: '0 -6px 24px rgba(20, 22, 24, 0.07)',
+  },
+  item: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 5, minHeight: 48 },
+  dot: { width: 5, height: 5, borderRadius: 3, backgroundColor: 'transparent' },
+  fab: {
+    width: 62,
+    height: 62,
+    borderRadius: 31,
+    backgroundColor: colors.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: -26,
+    borderWidth: 5,
+    borderColor: colors.background,
+    boxShadow: '0 8px 18px rgba(20, 22, 24, 0.28)',
+  },
+});

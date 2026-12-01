@@ -1,101 +1,107 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
-import { Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { confirmAction } from '@/components/domain';
-import { Avatar, Badge, Button, Card, Divider, ListItem, Row, Screen } from '@/components/ui';
+import { Avatar, Badge, Button, Header, Icon, Screen } from '@/components/ui';
+import { brandImages } from '@/data/images';
 import { languages, useT } from '@/i18n';
 import { useApp } from '@/store/AppStore';
-import { colors, font, gradients, radius, spacing } from '@/theme';
+import { colors, ff, font, radius, spacing } from '@/theme';
 import { initials } from '@/utils/format';
+
+type Item = { icon: string; tint: string; title: string; href: Parameters<typeof router.push>[0]; badge?: string; sub?: string };
 
 export default function Profile() {
   const t = useT();
-  const { user, signOut, language, loyaltyPoints, appointments, orders, unreadCount } = useApp();
+  const { user, signOut, language, loyaltyPoints, unreadCount } = useApp();
+
+  const main: Item[] = [
+    { icon: 'calendar-month', tint: '#1A1C1E', title: t('myAppointments'), href: '/appointments' },
+    { icon: 'cart', tint: '#1A1C1E', title: t('myOrders'), href: '/orders' },
+    { icon: 'file-document-outline', tint: '#1A1C1E', title: t('medicalRecords'), href: '/records' },
+    { icon: 'prescription', tint: '#1A1C1E', title: 'Prescription', href: { pathname: '/records', params: { type: 'prescription' } } },
+    { icon: 'map-marker', tint: '#1A1C1E', title: t('savedAddresses'), href: '/addresses' },
+    { icon: 'bell', tint: '#1A1C1E', title: 'Notification Settings', href: '/notifications', badge: unreadCount ? String(unreadCount) : undefined },
+    { icon: 'gift-outline', tint: '#1A1C1E', title: 'Refer & Earn', href: '/offers', sub: loyaltyPoints ? `${loyaltyPoints} points` : undefined },
+    { icon: 'help-circle-outline', tint: '#1A1C1E', title: t('helpSupport'), href: '/support' },
+    { icon: 'information-outline', tint: '#1A1C1E', title: 'About App', href: '/privacy' },
+  ];
+  const more: Item[] = [
+    { icon: 'heart-outline', tint: colors.danger, title: t('wishlist'), href: '/wishlist' },
+    { icon: 'account-group-outline', tint: colors.primary, title: t('familyMembers'), href: '/family' },
+    { icon: 'receipt-text-outline', tint: colors.primary, title: t('paymentHistory'), href: '/payment-history' },
+    { icon: 'spa-outline', tint: colors.primary, title: t('healthWellness'), href: '/health' },
+    { icon: 'translate', tint: colors.primary, title: t('language'), href: '/language', sub: languages.find((l) => l.code === language)?.native },
+  ];
 
   return (
     <Screen>
-      <Text style={font.h1}>{t('myAccount')}</Text>
+      <Header
+        title="My Profile"
+        right={
+          <Pressable accessibilityLabel="Settings" onPress={() => router.push('/privacy')} hitSlop={8}>
+            <Icon name="cog-outline" size={24} />
+          </Pressable>
+        }
+      />
 
-      <LinearGradient colors={gradients.hero} style={{ borderRadius: radius.xl, padding: spacing.lg, gap: spacing.md }}>
-        <Row gap={spacing.md}>
-          <Avatar label={user ? initials(user.name || user.email || 'U') || 'U' : 'G'} size={60} tint="rgba(255,255,255,0.15)" color="#fff" />
-          <View style={{ flex: 1 }}>
-            <Text style={[font.h3, { color: '#fff' }]}>{user ? user.name || 'URJA member' : t('guestUser')}</Text>
-            <Text style={[font.small, { color: 'rgba(255,255,255,0.8)' }]}>{user ? user.phone ? `+91 ${user.phone}` : user.email : 'Log in to book & order'}</Text>
-          </View>
-          {user ? <Button size="sm" variant="gold" title="Edit" onPress={() => router.push('/edit-profile')} /> : null}
-        </Row>
+      <View style={styles.profile}>
         {user ? (
-          <Row style={{ justifyContent: 'space-around' }}>
-            <Stat value={String(appointments.length)} label="Appointments" />
-            <Stat value={String(orders.length)} label="Orders" />
-            <Stat value={String(loyaltyPoints)} label="Points" />
-          </Row>
+          <Avatar label={initials(user.name || 'U')} size={84} source={brandImages.user} />
         ) : (
-          <Button title={`${t('login')} / ${t('createAccount')}`} variant="gold" onPress={() => router.push('/login')} />
+          <Avatar label="G" size={84} />
         )}
-      </LinearGradient>
+        <View style={{ flex: 1, gap: 4 }}>
+          <Text style={styles.name} numberOfLines={1}>{user ? user.name || 'URJA member' : t('guestUser')}</Text>
+          <Text style={[font.small, { color: colors.textMuted }]} numberOfLines={1}>
+            {user ? user.email || (user.phone ? `+91 ${user.phone}` : '') : 'Log in to book & order'}
+          </Text>
+          <Pressable onPress={() => router.push(user ? '/edit-profile' : '/login')} style={styles.edit}>
+            <Text style={[font.smallStrong, { color: colors.primary }]}>{user ? 'Edit Profile' : `${t('login')} / ${t('createAccount')}`}</Text>
+            <Icon name="arrow-right" size={16} color={colors.primary} />
+          </Pressable>
+        </View>
+      </View>
 
-      {user ? (
-        <Section>
-          <ListItem icon="calendar-check" title={t('myAppointments')} onPress={() => router.push('/appointments')} />
-          <Divider />
-          <ListItem icon="package-variant" title={t('myOrders')} onPress={() => router.push('/orders')} />
-          <Divider />
-          <ListItem icon="heart-outline" title={t('wishlist')} onPress={() => router.push('/wishlist')} />
-          <Divider />
-          <ListItem icon="file-document-outline" title={t('myPrescriptions')} onPress={() => router.push({ pathname: '/records', params: { type: 'prescription' } })} />
-          <Divider />
-          <ListItem icon="folder-heart-outline" title={t('medicalRecords')} subtitle="Reports, history & consultation notes" onPress={() => router.push('/records')} />
-          <Divider />
-          <ListItem icon="receipt-text-outline" title={t('paymentHistory')} onPress={() => router.push('/payment-history')} />
-        </Section>
-      ) : null}
-
-      {user ? (
-        <Section>
-          <ListItem icon="account-group-outline" title={t('familyMembers')} onPress={() => router.push('/family')} />
-          <Divider />
-          <ListItem icon="map-marker-outline" title={t('savedAddresses')} onPress={() => router.push('/addresses')} />
-        </Section>
-      ) : null}
-
-      <Section>
-        <ListItem icon="bell-outline" title={t('notifications')} onPress={() => router.push('/notifications')} right={unreadCount ? <Badge label={String(unreadCount)} tone="gold" /> : undefined} />
-        <Divider />
-        <ListItem icon="ticket-percent-outline" title={t('offersMembership')} subtitle="Coupons, membership, referral" onPress={() => router.push('/offers')} />
-        <Divider />
-        <ListItem icon="spa-outline" title={t('healthWellness')} onPress={() => router.push('/health')} />
-        <Divider />
-        <ListItem icon="heart-pulse" title={t('wellnessEducation')} onPress={() => router.push('/wellness')} />
-        <Divider />
-        <ListItem icon="translate" title={t('language')} subtitle={languages.find((l) => l.code === language)?.native} onPress={() => router.push('/language')} />
-      </Section>
-
-      <Section>
-        <ListItem icon="lifebuoy" title={t('helpSupport')} subtitle="Call, WhatsApp, FAQs, complaints" onPress={() => router.push('/support')} />
-        <Divider />
-        <ListItem icon="shield-lock-outline" title={t('privacySecurity')} subtitle="Consent, policies, account deletion" onPress={() => router.push('/privacy')} />
-      </Section>
+      <Menu items={main} />
+      <Menu items={more} />
 
       {user ? (
         <Button variant="danger" icon="logout" title={t('logout')} onPress={() => confirmAction(t('logout'), 'You can log back in anytime with OTP.', t('logout'), signOut)} />
       ) : null}
-      <Text style={[font.tiny, { color: colors.textFaint, textAlign: 'center' }]}>URJA v1.0.0 · Phase 1 prototype</Text>
+      <Text style={[font.tiny, { color: colors.textFaint, textAlign: 'center' }]}>URJA Ayurved Center · v1.0.0</Text>
     </Screen>
   );
 }
 
-function Section({ children }: { children: React.ReactNode }) {
-  return <Card padded={false} style={{ overflow: 'hidden' }}>{children}</Card>;
-}
-
-function Stat({ value, label }: { value: string; label: string }) {
+function Menu({ items }: { items: Item[] }) {
   return (
-    <View style={{ alignItems: 'center' }}>
-      <Text style={[font.h2, { color: '#fff' }]}>{value}</Text>
-      <Text style={[font.small, { color: 'rgba(255,255,255,0.8)' }]}>{label}</Text>
+    <View style={styles.menu}>
+      {items.map((it, i) => (
+        <Pressable
+          key={it.title}
+          onPress={() => router.push(it.href)}
+          style={({ pressed }) => [styles.row, i > 0 && styles.rowBorder, pressed && { backgroundColor: colors.surfaceMuted }]}
+          accessibilityRole="button"
+        >
+          <Icon name={it.icon} size={22} color={it.tint} />
+          <View style={{ flex: 1 }}>
+            <Text style={font.body}>{it.title}</Text>
+            {it.sub ? <Text style={[font.small, { color: colors.textMuted }]}>{it.sub}</Text> : null}
+          </View>
+          {it.badge ? <Badge label={it.badge} tone="gold" /> : null}
+          <Icon name="chevron-right" size={22} color={colors.text} />
+        </Pressable>
+      ))}
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  profile: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg, padding: spacing.lg, backgroundColor: colors.surface, borderRadius: radius.xl, borderWidth: 1, borderColor: '#EEEFED', boxShadow: '0 4px 14px rgba(20, 22, 24, 0.05)' },
+  name: { fontSize: 20, fontWeight: '800', fontFamily: ff('800'), color: colors.text },
+  edit: { flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start', backgroundColor: colors.primaryLight, paddingHorizontal: spacing.md, paddingVertical: 6, borderRadius: radius.pill, marginTop: 2 },
+  menu: { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: '#EEEFED', overflow: 'hidden' },
+  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: 14, paddingHorizontal: spacing.lg },
+  rowBorder: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
+});

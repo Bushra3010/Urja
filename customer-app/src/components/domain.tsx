@@ -1,52 +1,56 @@
 /** Domain-specific building blocks: doctor & product cards, cart button, auth gate. */
+import { LinearGradient } from 'expo-linear-gradient';
 import { router, usePathname } from 'expo-router';
 import React, { useCallback } from 'react';
-import { Alert, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, Image, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { clinics } from '@/data/catalog';
+import { doctorPhoto, productImage } from '@/data/images';
 import { useT } from '@/i18n';
 import { isAvailableToday } from '@/services/scheduling';
 import { useApp } from '@/store/AppStore';
-import { colors, font, radius, spacing } from '@/theme';
+import { colors, ff, font, gradients, pastels, radius, spacing } from '@/theme';
 import type { Doctor, Product } from '@/types';
 import { discountPct, initials, rupees } from '@/utils/format';
-import { Avatar, Badge, Button, Card, Icon, Rating, Row } from './ui';
+import { Avatar, Badge, Card, Icon, Rating, Row } from './ui';
 
 export function DoctorCard({ doctor, compact }: { doctor: Doctor; compact?: boolean }) {
   const t = useT();
   const today = isAvailableToday(doctor);
   const cityNames = [...new Set(doctor.schedules.map((s) => clinics.find((c) => c.id === s.clinicId)?.cityId))].filter(Boolean);
-  const minFee = Math.min(...[doctor.offlineAvailable ? doctor.fees.offline : Infinity, doctor.onlineAvailable ? doctor.fees.online : Infinity]);
 
   if (compact) {
     return (
-      <Card onPress={() => router.push(`/doctor/${doctor.id}`)} containerStyle={{ width: 210 }} style={{ gap: spacing.sm }}>
-        <Row>
-          <Avatar label={initials(doctor.name)} size={46} />
-          <View style={{ flex: 1 }}>
-            <Text style={font.bodyStrong} numberOfLines={1}>{doctor.name}</Text>
-            <Text style={[font.small, { color: colors.textMuted }]} numberOfLines={1}>{doctor.specialization}</Text>
+      <Pressable
+        onPress={() => router.push(`/doctor/${doctor.id}`)}
+        style={({ pressed }) => [styles.pastel, { backgroundColor: pastelFor(doctor.id) }, pressed && { opacity: 0.85 }]}
+        accessibilityRole="button"
+        accessibilityLabel={doctor.name}
+      >
+        <Row style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
+          <View>
+            <DoctorAvatar doctor={doctor} size={52} />
+            {today.any ? <View style={styles.onlineDot} /> : null}
+          </View>
+          <View style={styles.rateChip}>
+            <Icon name="star" size={12} color={colors.accent} />
+            <Text style={[font.tiny, { color: colors.text }]}>{doctor.rating.toFixed(1)}</Text>
           </View>
         </Row>
-        <Row style={{ justifyContent: 'space-between' }}>
-          <Rating value={doctor.rating} />
-          <Text style={[font.smallStrong, { color: colors.primary }]}>{rupees(minFee)}</Text>
-        </Row>
-        <Row gap={6}>
-          {today.online ? <Badge label={t('online').toUpperCase()} tone="info" /> : null}
-          {today.offline ? <Badge label={t('offline').toUpperCase()} tone="gold" /> : null}
-        </Row>
-      </Card>
+        <Text style={[font.smallStrong, { marginTop: spacing.sm }]} numberOfLines={1}>{doctor.name.split(' ').slice(0, 2).join(' ')}</Text>
+        <Text style={[font.tiny, { color: colors.textMuted, fontWeight: '500', fontFamily: ff('500') }]} numberOfLines={1}>{doctor.specialization.split(' & ')[0]}</Text>
+        <Text style={[font.tiny, { color: colors.textMuted, fontWeight: '500', fontFamily: ff('500') }]}>{doctor.experienceYears}+ {t('yrsExp')}</Text>
+      </Pressable>
     );
   }
 
   return (
     <Card onPress={() => router.push(`/doctor/${doctor.id}`)} style={{ gap: spacing.md }}>
       <Row gap={spacing.md} style={{ alignItems: 'flex-start' }}>
-        <Avatar label={initials(doctor.name)} size={64} />
+        <DoctorAvatar doctor={doctor} size={68} />
         <View style={{ flex: 1, gap: 2 }}>
           <Text style={font.h3}>{doctor.name}</Text>
-          <Text style={[font.small, { color: colors.primary, fontWeight: '600' }]}>{doctor.specialization}</Text>
+          <Text style={[font.small, { color: colors.textMuted }]}>{doctor.specialization}</Text>
           <Text style={[font.small, { color: colors.textMuted }]}>{doctor.qualification} · {doctor.experienceYears} {t('yrsExp')}</Text>
           <Row gap={spacing.md} style={{ marginTop: 4 }}>
             <Rating value={doctor.rating} count={doctor.reviewCount} />
@@ -64,24 +68,46 @@ export function DoctorCard({ doctor, compact }: { doctor: Doctor; compact?: bool
         {doctor.offlineAvailable ? <Badge label={`${t('offline')} · ${rupees(doctor.fees.offline)}`} tone="gold" /> : null}
         {today.any ? <Badge label="Available today" tone="success" /> : null}
       </Row>
-      <Button title={t('bookNow')} size="sm" icon="calendar-check" onPress={() => router.push(`/book/${doctor.id}`)} />
+      <BookNow onPress={() => router.push(`/book/${doctor.id}`)} label={t('bookNow')} />
     </Card>
   );
 }
 
-export function ProductArt({ product, height = 120, iconSize = 46 }: { product: Product; height?: number; iconSize?: number }) {
+/** Pastel card tint per doctor, cycling like the style reference. */
+export function pastelFor(id: string) {
+  const n = Number(id.replace(/\D/g, '')) || 1;
+  return pastels[(n - 1) % pastels.length];
+}
+
+/** Grey "Book Now" pill with the lime arrow button from the style reference. */
+export function BookNow({ onPress, label = 'Book Now' }: { onPress: () => void; label?: string }) {
   return (
-    <View style={{ height, backgroundColor: product.tint, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' }}>
-      <View style={styles.artRing}>
-        <Icon name={product.icon} size={iconSize} color={colors.primary} />
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} style={({ pressed }) => [styles.bookRow, pressed && { opacity: 0.85 }]}>
+      <View style={styles.bookPill}>
+        <Text style={[font.bodyStrong, { color: colors.text }]}>{label}</Text>
       </View>
+      <LinearGradient colors={gradients.lime} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.arrow}>
+        <Icon name="arrow-top-right" size={22} color="#fff" />
+      </LinearGradient>
+    </Pressable>
+  );
+}
+
+/** Round doctor photo, or initials when the doctor has no photo yet. */
+export function DoctorAvatar({ doctor, size = 56 }: { doctor: Doctor; size?: number }) {
+  return <Avatar label={initials(doctor.name)} size={size} source={doctorPhoto(doctor.id)} />;
+}
+
+export function ProductArt({ product, height = 120 }: { product: Product; height?: number; iconSize?: number }) {
+  return (
+    <View style={{ height, backgroundColor: '#F4F5F3', borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+      <Image source={productImage(product.id)} style={{ width: '82%', height: '92%' }} resizeMode="contain" />
       {product.isCombo ? <Badge label="COMBO" tone="gold" style={{ position: 'absolute', top: 8, left: 8 }} /> : null}
     </View>
   );
 }
 
 export function ProductCard({ product, width }: { product: Product; width?: number | `${number}%` }) {
-  const t = useT();
   const { wishlist, toggleWishlist, addToCart, cart } = useApp();
   const inCart = cart.find((c) => c.productId === product.id)?.qty ?? 0;
   const off = discountPct(product.price, product.mrp);
@@ -89,38 +115,40 @@ export function ProductCard({ product, width }: { product: Product; width?: numb
   return (
     <Card onPress={() => router.push(`/product/${product.id}`)} containerStyle={{ width }} style={{ padding: spacing.sm, gap: spacing.sm }} padded={false}>
       <View>
-        <ProductArt product={product} />
+        <ProductArt product={product} height={128} />
         <Pressable
           accessibilityLabel={liked ? 'Remove from wishlist' : 'Add to wishlist'}
           onPress={() => toggleWishlist(product.id)}
           style={styles.heart}
           hitSlop={8}
         >
-          <Icon name={liked ? 'heart' : 'heart-outline'} size={18} color={liked ? colors.danger : colors.textMuted} />
+          <Icon name={liked ? 'heart' : 'heart-outline'} size={17} color={liked ? colors.danger : colors.textMuted} />
         </Pressable>
       </View>
-      <View style={{ gap: 2, paddingHorizontal: 2 }}>
-        <Text style={font.smallStrong} numberOfLines={2}>{product.name}</Text>
+      <View style={{ gap: 2, paddingHorizontal: 4 }}>
+        <Text style={font.bodyStrong} numberOfLines={1}>{product.name}</Text>
         <Text style={[font.small, { color: colors.textMuted }]} numberOfLines={1}>{product.shortDescription}</Text>
         <Rating value={product.rating} count={product.reviewCount} />
-        <Row gap={6} style={{ marginTop: 2 }}>
-          <Text style={font.bodyStrong}>{rupees(product.price)}</Text>
-          {off ? <Text style={[font.small, styles.mrp]}>{rupees(product.mrp)}</Text> : null}
-          {off ? <Text style={[font.tiny, { color: colors.success }]}>{off}% off</Text> : null}
+        <Row style={{ justifyContent: 'space-between', marginTop: 2 }}>
+          <Row gap={5} style={{ flexShrink: 1 }}>
+            <Text style={font.bodyStrong}>{rupees(product.price)}</Text>
+            {off ? <Text style={[font.small, styles.mrp]} numberOfLines={1}>{rupees(product.mrp)}</Text> : null}
+          </Row>
+          {product.inStock ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={inCart ? `In cart, ${inCart}. Add one more` : 'Add to cart'}
+              onPress={() => addToCart(product.id)}
+              style={styles.plus}
+              hitSlop={6}
+            >
+              {inCart ? <Text style={{ color: '#fff', fontWeight: '700', fontFamily: ff('700'), fontSize: 13 }}>{inCart}</Text> : <Icon name="plus" size={20} color="#fff" />}
+            </Pressable>
+          ) : (
+            <Text style={[font.tiny, { color: colors.danger }]}>SOLD OUT</Text>
+          )}
         </Row>
       </View>
-      {product.inStock ? (
-        <Button
-          title={inCart ? `In cart · ${inCart}` : t('addToCart')}
-          size="sm"
-          variant={inCart ? 'primary' : 'secondary'}
-          icon={inCart ? 'cart-check' : 'cart-plus'}
-          onPress={() => addToCart(product.id)}
-          accessibilityHint="Adds one more to your cart"
-        />
-      ) : (
-        <Button title="Out of stock" size="sm" variant="ghost" disabled />
-      )}
     </Card>
   );
 }
@@ -129,10 +157,10 @@ export function CartButton() {
   const { cartCount } = useApp();
   return (
     <Pressable accessibilityLabel={`Cart, ${cartCount} items`} onPress={() => router.push('/cart')} style={styles.roundBtn} hitSlop={6}>
-      <Icon name="cart-outline" size={22} />
+      <Icon name="cart-outline" size={26} />
       {cartCount ? (
         <View style={styles.dot}>
-          <Text style={{ color: '#fff', fontSize: 10, fontWeight: '700' }}>{cartCount}</Text>
+          <Text style={{ color: '#fff', fontSize: 10, fontWeight: '700', fontFamily: ff('700') }}>{cartCount}</Text>
         </View>
       ) : null}
     </Pressable>
@@ -143,7 +171,7 @@ export function NotificationButton() {
   const { unreadCount } = useApp();
   return (
     <Pressable accessibilityLabel="Notifications" onPress={() => router.push('/notifications')} style={styles.roundBtn} hitSlop={6}>
-      <Icon name="bell-outline" size={22} />
+      <Icon name="bell-outline" size={26} />
       {unreadCount ? <View style={[styles.dot, { minWidth: 10, height: 10, top: 8, right: 9 }]} /> : null}
     </Pressable>
   );
@@ -186,9 +214,15 @@ export function finishAuth(next?: string) {
 }
 
 const styles = StyleSheet.create({
-  artRing: { width: 74, height: 74, borderRadius: 37, backgroundColor: 'rgba(255,255,255,0.7)', alignItems: 'center', justifyContent: 'center' },
+  plus: { width: 30, height: 30, borderRadius: 15, backgroundColor: colors.lime, alignItems: 'center', justifyContent: 'center' },
+  pastel: { width: 136, padding: spacing.md, borderRadius: radius.lg, gap: 2 },
+  rateChip: { flexDirection: 'row', alignItems: 'center', gap: 3, backgroundColor: '#fff', paddingHorizontal: 7, paddingVertical: 3, borderRadius: radius.pill },
+  bookRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  bookPill: { flex: 1, alignItems: 'center', justifyContent: 'center', height: 48, borderRadius: radius.pill, backgroundColor: colors.surfaceMuted },
+  arrow: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
+  onlineDot: { position: 'absolute', bottom: 0, right: 0, width: 12, height: 12, borderRadius: 6, backgroundColor: '#2FBF55', borderWidth: 2, borderColor: '#fff' },
   heart: { position: 'absolute', top: 8, right: 8, width: 32, height: 32, borderRadius: 16, backgroundColor: 'rgba(255,255,255,0.92)', alignItems: 'center', justifyContent: 'center' },
   mrp: { color: colors.textFaint, textDecorationLine: 'line-through' },
-  roundBtn: { width: 42, height: 42, borderRadius: 21, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
+  roundBtn: { width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center' },
   dot: { position: 'absolute', top: 2, right: 2, minWidth: 18, height: 18, borderRadius: 9, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
 });

@@ -1,14 +1,16 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, Switch, Text, View } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import { Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 
 import { AppointmentRow, clinicName, Columns, ModeBadge, StatCard } from '@/components/common';
 import { Avatar, Badge, Button, Card, EmptyState, Icon, Notice, Row, Screen, SectionHeader } from '@/components/ui';
+import { doctorPhoto } from '@/data/images';
 import { useT } from '@/i18n';
 import { PLATFORM_FEE } from '@/services/seed';
 import { paidAtClinic } from '@urja/shared/payouts';
 import { useDoctor, useMe } from '@/store/DoctorStore';
-import { colors, font, spacing } from '@/theme';
+import { colors, ff, font, gradients, radius, spacing } from '@/theme';
 import { formatDate, formatTime, initials, rupees, toISODate } from '@urja/shared/format';
 import { isUpcoming, strandedAppointments } from '@urja/shared/scheduling';
 
@@ -52,14 +54,35 @@ export default function Dashboard() {
   return (
     <Screen>
       <Row style={{ justifyContent: 'space-between' }}>
+        <Avatar label={initials(me.name)} size={52} source={doctorPhoto(me.id)} />
         <View style={{ flex: 1 }}>
-          <Text style={[font.small, { color: colors.textMuted }]}>{greeting} · {formatDate(today)}</Text>
-          <Text style={font.h1} numberOfLines={1}>{me.name}</Text>
+          <Text style={[font.small, { color: colors.textMuted }]}>नमस्कार · {greeting}</Text>
+          <Text style={styles.name} numberOfLines={1}>{me.name.split(' ').slice(0, 2).join(' ')} 👋</Text>
         </View>
-        <Pressable onPress={() => router.push('/notifications')} accessibilityLabel={`Notifications, ${unread} unread`} style={{ padding: 8 }}>
-          <Icon name={unread ? 'bell-badge-outline' : 'bell-outline'} size={26} color={colors.primary} />
+        <Pressable onPress={() => router.push('/notifications')} accessibilityLabel={`Notifications, ${unread} unread`} style={styles.bell}>
+          <Icon name="bell-outline" size={26} />
+          {unread ? <View style={styles.dot} /> : null}
         </Pressable>
       </Row>
+
+      <Pressable onPress={() => router.push('/appointments')} accessibilityRole="button" accessibilityLabel="Open today's schedule">
+        <LinearGradient colors={gradients.hero} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.hero}>
+          <View style={{ flex: 1, gap: 4 }}>
+            <Text style={[font.small, { color: 'rgba(255,255,255,0.85)' }]}>Today · {formatDate(today)}</Text>
+            <Text style={styles.heroTitle}>{todays.length} Appointments</Text>
+            <Text style={[font.small, { color: 'rgba(255,255,255,0.9)' }]}>
+              {done} completed · {waiting.length} waiting
+            </Text>
+            <View style={styles.heroBtn}>
+              <Text style={[font.smallStrong, { color: '#fff' }]}>View schedule</Text>
+              <Icon name="arrow-right" size={16} color="#fff" />
+            </View>
+          </View>
+          <View style={styles.heroIcon}>
+            <Icon name="stethoscope" size={64} color="rgba(255,255,255,0.9)" />
+          </View>
+        </LinearGradient>
+      </Pressable>
 
       {me.onlineAvailable ? (
         <Card style={{ paddingVertical: spacing.md }}>
@@ -168,3 +191,13 @@ export default function Dashboard() {
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  name: { fontSize: 24, fontWeight: '800', fontFamily: ff('800'), color: colors.text, letterSpacing: -0.3 },
+  bell: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  dot: { position: 'absolute', top: 9, right: 10, width: 10, height: 10, borderRadius: 5, backgroundColor: colors.accent, borderWidth: 2, borderColor: '#fff' },
+  hero: { flexDirection: 'row', alignItems: 'center', borderRadius: radius.xl, padding: spacing.xl, overflow: 'hidden' },
+  heroTitle: { color: '#fff', fontSize: 24, fontWeight: '800', fontFamily: ff('800') },
+  heroBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', backgroundColor: colors.accent, paddingHorizontal: spacing.md, paddingVertical: 8, borderRadius: radius.pill, marginTop: spacing.sm },
+  heroIcon: { width: 104, height: 104, borderRadius: 52, backgroundColor: 'rgba(255,255,255,0.14)', alignItems: 'center', justifyContent: 'center' },
+});

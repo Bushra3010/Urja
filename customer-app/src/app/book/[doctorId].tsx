@@ -2,35 +2,45 @@
  * Appointment booking: Doctor → Mode → City → Clinic → Date → Slot → Patient → Payment → Confirm.
  * Every step is on one scrolling page so users can see and change earlier choices at any time.
  */
+import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { DateStrip, PaymentMethodList, PaymentSheet, SlotGrid, useSlotPicker } from '@/components/booking';
-import { showMessage, useRequireAuth } from '@/components/domain';
-import { Avatar, Button, Card, Chip, EmptyState, Header, Icon, Input, KeyValue, Notice, Row, Screen } from '@/components/ui';
+import { DoctorAvatar, showMessage, useRequireAuth } from '@/components/domain';
+import { Button, Card, Chip, EmptyState, Header, Icon, Input, KeyValue, Notice, Row, Screen } from '@/components/ui';
 import { cities, clinics, doctors } from '@/data/catalog';
 import { useT } from '@/i18n';
 import { isOfflineMethod } from '@/services/payments';
 import { bookingErrorMessage, validateBooking } from '@/services/scheduling';
 import { useApp } from '@/store/AppStore';
-import { colors, font, radius, spacing } from '@/theme';
+import { colors, font, gradients, radius, spacing } from '@/theme';
 import type { ConsultMode, Patient, PaymentMethodId } from '@/types';
-import { formatDate, formatTime, initials, rupees } from '@/utils/format';
+import { formatDate, formatTime, rupees } from '@/utils/format';
 
-function Step({ n, title, children, done }: { n: number; title: string; children: React.ReactNode; done?: boolean }) {
+function Step({ title, children, done, action, onAction }: { n?: number; title: string; children: React.ReactNode; done?: boolean; action?: string; onAction?: () => void }) {
   return (
     <View style={{ gap: spacing.md }}>
-      <Row>
-        <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: done ? colors.success : colors.primary, alignItems: 'center', justifyContent: 'center' }}>
-          {done ? <Icon name="check" size={16} color="#fff" /> : <Text style={[font.smallStrong, { color: '#fff' }]}>{n}</Text>}
-        </View>
-        <Text style={font.h3}>{title}</Text>
+      <Row style={{ justifyContent: 'space-between' }}>
+        <Row gap={6}>
+          <Text style={font.h3}>{title}</Text>
+          {done ? <Icon name="check-circle" size={16} color={colors.success} /> : null}
+        </Row>
+        {action ? (
+          <Pressable onPress={onAction} hitSlop={8}>
+            <Text style={[font.smallStrong, { color: colors.primary }]}>{action}</Text>
+          </Pressable>
+        ) : null}
       </Row>
       {children}
     </View>
   );
 }
+
+/** Doctors with photos first, in the brand mockup's order. */
+const FEATURED = ['d1', 'd4', 'd2', 'd6'];
+const pickerDoctors = [...doctors].sort((a, b) => (FEATURED.indexOf(a.id) + 1 || 99) - (FEATURED.indexOf(b.id) + 1 || 99));
 
 export default function Book() {
   const t = useT();
@@ -126,55 +136,74 @@ export default function Book() {
   return (
     <Screen
       footer={
-        <View style={{ gap: spacing.sm }}>
+        <View style={{ gap: spacing.md }}>
           {error ? <Notice tone="danger" icon="alert-circle-outline" text={error} /> : null}
-          <Row style={{ justifyContent: 'space-between' }}>
-            <View>
-              <Text style={[font.small, { color: colors.textMuted }]}>{t('fee')}</Text>
-              <Text style={font.h2}>{fee ? rupees(fee) : '—'}</Text>
+          <View style={styles.summary}>
+            <View style={styles.summaryIcon}>
+              <Icon name={mode === 'offline' ? 'hospital-building' : 'video'} size={22} color="#fff" />
             </View>
-            <Button
-              title={method && isOfflineMethod(method) ? t('confirm') : `${t('confirm')} & pay`}
-              icon="calendar-check"
-              onPress={onConfirm}
-              disabled={!ready}
-              style={{ minWidth: 190 }}
-            />
-          </Row>
+            <View style={{ flex: 1 }}>
+              <Text style={font.bodyStrong}>{mode === 'offline' ? 'Clinic Visit' : 'Video Consultation'}</Text>
+              <Text style={[font.small, { color: colors.textMuted }]} numberOfLines={1}>
+                {doctor.name}{date && time ? ` · ${formatDate(date)}, ${formatTime(time)}` : ''}
+              </Text>
+            </View>
+            <Text style={font.h2}>{fee ? rupees(fee) : '—'}</Text>
+          </View>
+          <Button
+            title={!ready ? (time ? 'Add patient & payment below' : 'Select date & time') : method && isOfflineMethod(method) ? 'Confirm Booking' : 'Confirm Booking & Pay'}
+            onPress={onConfirm}
+            disabled={!ready}
+          />
         </View>
       }
     >
-      <Header title={t('bookNow')} />
+      <Header title="Book Appointment" right={<Icon name="share-variant-outline" size={22} />} />
 
-      <Card>
-        <Row>
-          <Avatar label={initials(doctor.name)} size={52} />
-          <View style={{ flex: 1 }}>
-            <Text style={font.bodyStrong}>{doctor.name}</Text>
-            <Text style={[font.small, { color: colors.textMuted }]}>{doctor.specialization}</Text>
-          </View>
-        </Row>
-      </Card>
+      {/* Online / Offline toggle */}
+      <View style={styles.toggle} accessibilityRole="radiogroup">
+        {(['online', 'offline'] as const).map((m) => {
+          const enabled = modes.includes(m);
+          const selected = mode === m;
+          return (
+            <Pressable
+              key={m}
+              disabled={!enabled}
+              onPress={() => setMode(m)}
+              style={[styles.toggleItem, !enabled && { opacity: 0.4 }]}
+              accessibilityRole="radio"
+              accessibilityState={{ checked: selected, disabled: !enabled }}
+            >
+              {selected ? <LinearGradient colors={gradients.hero} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[StyleSheet.absoluteFill, { borderRadius: radius.pill }]} /> : null}
+              <Text style={[font.bodyStrong, { color: selected ? '#fff' : colors.text }]}>{m === 'online' ? 'Online' : 'Offline'}</Text>
+            </Pressable>
+          );
+        })}
+      </View>
 
-      <Step n={1} title={t('selectMode')} done={!!mode}>
-        <Row gap={spacing.md}>
-          {(['online', 'offline'] as const).map((m) => {
-            const enabled = modes.includes(m);
-            const selected = mode === m;
+      {/* Doctor picker */}
+      <Step title="Select Doctor" action="View All →" onAction={() => router.push('/doctors')}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: spacing.lg, paddingVertical: 2 }}>
+          {pickerDoctors.map((d) => {
+            const selected = d.id === doctor.id;
             return (
               <Pressable
-                key={m}
-                disabled={!enabled}
-                onPress={() => setMode(m)}
-                style={{ flex: 1, padding: spacing.md, borderRadius: radius.md, borderWidth: 1.5, borderColor: selected ? colors.primary : colors.border, backgroundColor: selected ? colors.primaryLight : colors.surface, opacity: enabled ? 1 : 0.45, gap: 4 }}
+                key={d.id}
+                onPress={() => router.replace({ pathname: '/book/[doctorId]', params: { doctorId: d.id, mode: mode ?? 'online' } })}
+                style={{ alignItems: 'center', gap: 6, width: 66 }}
+                accessibilityRole="radio"
+                accessibilityState={{ checked: selected }}
               >
-                <Icon name={m === 'online' ? 'video-outline' : 'hospital-building'} size={24} color={colors.primary} />
-                <Text style={font.bodyStrong}>{t(m)}</Text>
-                <Text style={[font.small, { color: colors.textMuted }]}>{enabled ? rupees(doctor.fees[m]) : t('unavailable')}</Text>
+                <View style={[styles.ring, selected && { borderColor: colors.primary }]}>
+                  <DoctorAvatar doctor={d} size={56} />
+                </View>
+                <Text style={[font.tiny, { color: selected ? colors.primary : colors.text, textAlign: 'center' }]} numberOfLines={1}>
+                  {d.name.split(' ').slice(0, 2).join(' ')}
+                </Text>
               </Pressable>
             );
           })}
-        </Row>
+        </ScrollView>
       </Step>
 
       {mode === 'offline' ? (
@@ -202,7 +231,7 @@ export default function Book() {
       ) : null}
 
       {mode && locationReady ? (
-        <Step n={mode === 'offline' ? 3 : 2} title={t('selectSlot')} done={!!time}>
+        <Step n={mode === 'offline' ? 3 : 2} title="Select Date & Time" done={!!time}>
           {dates.length ? (
             <>
               <DateStrip dates={dates} value={date} onChange={setDate} />
@@ -278,3 +307,11 @@ export default function Book() {
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  toggle: { flexDirection: 'row', backgroundColor: colors.surfaceMuted, borderRadius: radius.pill, padding: 4 },
+  toggleItem: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: 12, borderRadius: radius.pill, overflow: 'hidden' },
+  ring: { padding: 3, borderRadius: 40, borderWidth: 2.5, borderColor: 'transparent' },
+  summary: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md, borderRadius: radius.lg, backgroundColor: colors.surfaceMuted },
+  summaryIcon: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
+});

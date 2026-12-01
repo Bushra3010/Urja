@@ -8,6 +8,7 @@ import { colors, font } from '@/theme';
 
 /** Sections that live only in the sidebar on desktop; on phones they're listed here. */
 const PHONE_SECTIONS = [
+  { href: '/support', title: 'Support', icon: 'lifebuoy', sub: 'Tickets from customers and doctors' },
   { href: '/doctors', title: 'Doctors', icon: 'doctor', sub: 'Onboarding, approvals' },
   { href: '/customers', title: 'Customers', icon: 'account-group-outline', sub: 'Accounts, blocks' },
   { href: '/products', title: 'Products', icon: 'leaf', sub: 'Catalogue and stock' },
@@ -42,7 +43,7 @@ export default function More() {
 
       <Notice icon="account-key-outline" text="Admin roles, the platform fee and other platform-wide settings are managed in the Super Admin panel (Phase 5)." />
 
-      {__DEV__ ? (
+      {__DEV__ || process.env.EXPO_PUBLIC_DEMO === "1" ? (
         <>
           <SectionHeader title="Prototype" />
           <Card padded={false}>

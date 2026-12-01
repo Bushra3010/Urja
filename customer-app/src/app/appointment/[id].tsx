@@ -6,6 +6,7 @@ import { DateStrip, SlotGrid, useSlotPicker } from '@/components/booking';
 import { confirmAction } from '@/components/domain';
 import { Avatar, Badge, Button, Card, Divider, EmptyState, Header, Icon, KeyValue, Notice, Row, Screen } from '@/components/ui';
 import { clinics, doctors } from '@/data/catalog';
+import { doctorPhoto } from '@/data/images';
 import { useT } from '@/i18n';
 import { isOfflineMethod, paymentLabel } from '@/services/payments';
 import { canModify, isUpcoming } from '@/services/scheduling';
@@ -16,13 +17,13 @@ import { openMaps } from '@/utils/maps';
 
 export default function AppointmentDetail() {
   const t = useT();
-  const { id, new: isNew } = useLocalSearchParams<{ id: string; new?: string }>();
+  const { id, new: isNew, reschedule } = useLocalSearchParams<{ id: string; new?: string; reschedule?: string }>();
   const { appointments, cancelAppointment, rescheduleAppointment } = useApp();
   const a = appointments.find((x) => x.id === id);
   const doctor = doctors.find((d) => d.id === a?.doctorId);
   const clinic = clinics.find((c) => c.id === a?.clinicId);
 
-  const [rescheduling, setRescheduling] = useState(false);
+  const [rescheduling, setRescheduling] = useState(reschedule === '1');
   const { dates, slotsFor, firstOpenDate } = useSlotPicker({ doctor, mode: a?.mode, clinicId: a?.clinicId, appointments, ignoreAppointmentId: a?.id });
   const [pickedDate, setDate] = useState<string>();
   const [pickedTime, setTime] = useState<string>();
@@ -69,7 +70,7 @@ export default function AppointmentDetail() {
 
       <Card style={{ gap: spacing.md }}>
         <Row>
-          <Avatar label={initials(doctor.name)} size={52} />
+          <Avatar label={initials(doctor.name)} size={52} source={doctorPhoto(doctor.id)} />
           <View style={{ flex: 1 }}>
             <Text style={font.bodyStrong}>{doctor.name}</Text>
             <Text style={[font.small, { color: colors.textMuted }]}>{doctor.specialization}</Text>

@@ -1,15 +1,16 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { Redirect, router } from 'expo-router';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Segmented, useWide } from '@/components/common';
+import { brandImages } from '@/data/images';
 import { Button, Chip, Icon, Input, Notice, Row } from '@/components/ui';
 import { languages, useT } from '@/i18n';
 import { DEMO_OTP, DEMO_PASSWORD, doctorAccounts, isValidEmail, isValidPhone, loginWithEmail, requestOtp, verifyOtp } from '@/services/auth';
 import { useDoctor } from '@/store/DoctorStore';
-import { colors, font, gradients, radius, spacing } from '@/theme';
+import { colors, font, radius, spacing } from '@/theme';
 
 type Step = 'phone' | 'otp' | 'email' | 'forgot';
 
@@ -79,21 +80,21 @@ export default function Login() {
     });
 
   const brand = (
-    <LinearGradient colors={gradients.hero} style={[styles.brand, wide && styles.brandWide]}>
-      <Row>
-        <Icon name="leaf" size={30} color={colors.accent} />
-        <Text style={[font.h1, { color: '#fff', letterSpacing: 4 }]}>URJA</Text>
-      </Row>
-      <Text style={[font.h2, { color: '#fff' }]}>Doctor Panel</Text>
-      <Text style={[font.body, { color: 'rgba(255,255,255,0.85)' }]}>
-        Your appointments, patients, prescriptions and availability in one place — on phone, tablet or desktop.
+    <LinearGradient colors={['#FFF9E6', '#FFFFFF']} style={[styles.brand, wide && styles.brandWide]}>
+      <Image source={brandImages.logo} style={wide ? styles.logoWide : styles.logo} resizeMode="contain" accessibilityLabel="Urja Ayurved Center" />
+      <View style={styles.pill}>
+        <Icon name="stethoscope" size={16} color="#fff" />
+        <Text style={[font.smallStrong, { color: '#fff' }]}>Doctor Panel</Text>
+      </View>
+      <Text style={[font.body, { color: colors.textMuted, textAlign: wide ? 'left' : 'center' }]}>
+        Your appointments, patients, prescriptions and availability in one place.
       </Text>
       {wide ? (
-        <View style={{ gap: spacing.sm, marginTop: spacing.lg }}>
+        <View style={{ gap: spacing.sm, marginTop: spacing.md }}>
           {['Today’s queue and online consults', 'Digital Ayurvedic prescriptions', 'Clinic timings, online hours and leave', 'Confidential patient records'].map((x) => (
             <Row key={x}>
-              <Icon name="check-circle" size={18} color={colors.accent} />
-              <Text style={[font.body, { color: '#fff' }]}>{x}</Text>
+              <Icon name="check-circle" size={18} color={colors.primary} />
+              <Text style={[font.body, { color: colors.text }]}>{x}</Text>
             </Row>
           ))}
         </View>
@@ -168,7 +169,7 @@ export default function Login() {
               icon="shield-account-outline"
               text="Doctor accounts are created and verified by URJA Admin. New doctor? Contact partners@urja.health."
             />
-            {__DEV__ ? (
+            {__DEV__ || process.env.EXPO_PUBLIC_DEMO === "1" ? (
               <Text style={[font.small, { color: colors.textFaint }]}>
                 [Demo] Mobile {demo.phone} → OTP {DEMO_OTP}, or {demo.email} / {DEMO_PASSWORD}. Numbers 9800000001–06 sign in as the six catalog doctors.
               </Text>
@@ -189,7 +190,10 @@ export default function Login() {
 const styles = StyleSheet.create({
   wrap: { padding: spacing.lg, gap: spacing.xl, flexGrow: 1 },
   wrapWide: { flexDirection: 'row', alignItems: 'stretch', padding: spacing.xxxl, gap: spacing.xxxl, maxWidth: 1080, width: '100%', alignSelf: 'center' },
-  brand: { borderRadius: radius.xl, padding: spacing.xxl, gap: spacing.sm },
-  brandWide: { flex: 1, justifyContent: 'center', padding: spacing.xxxl },
+  brand: { borderRadius: radius.xl, padding: spacing.xl, gap: spacing.md, alignItems: 'center', borderWidth: 1, borderColor: '#F3E8C4' },
+  logo: { width: 210, height: 128 },
+  logoWide: { width: 300, height: 180 },
+  pill: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.primary, paddingHorizontal: spacing.md, paddingVertical: 6, borderRadius: radius.pill },
+  brandWide: { flex: 1, justifyContent: 'center', alignItems: 'flex-start', padding: spacing.xxxl },
   form: { gap: spacing.lg, justifyContent: 'center' },
 });

@@ -12,6 +12,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { showMessage } from '@/components/domain';
 import { Avatar, Chip, Header, Icon, Row } from '@/components/ui';
 import { doctors } from '@/data/catalog';
+import { doctorPhoto } from '@/data/images';
 import { useApp } from '@/store/AppStore';
 import { colors, font, radius, spacing } from '@/theme';
 import { initials } from '@/utils/format';
@@ -58,8 +59,8 @@ export default function Consult() {
 
       {mode !== 'chat' ? (
         <View style={{ flex: 1, padding: spacing.lg }}>
-          <LinearGradient colors={['#143D2D', '#1F5A43']} style={styles.call}>
-            <Avatar label={initials(doctor.name)} size={110} tint="rgba(255,255,255,0.12)" color="#fff" />
+          <LinearGradient colors={['#141618', '#2E3337']} style={styles.call}>
+            <Avatar label={initials(doctor.name)} size={110} tint="rgba(255,255,255,0.12)" color="#fff" source={doctorPhoto(doctor.id)} />
             <Text style={[font.h2, { color: '#fff' }]}>{doctor.name}</Text>
             <Text style={[font.small, { color: 'rgba(255,255,255,0.75)' }]}>
               {mode === 'video' ? 'Connecting video…' : 'Connecting audio…'} (prototype)

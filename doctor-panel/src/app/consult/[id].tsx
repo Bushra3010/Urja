@@ -188,7 +188,7 @@ function CallBtn({ icon, label, onPress, active, danger }: { icon: string; label
 }
 
 const styles = StyleSheet.create({
-  stage: { height: 340, borderRadius: radius.lg, backgroundColor: '#18231E', alignItems: 'center', justifyContent: 'center', gap: spacing.sm, overflow: 'hidden' },
+  stage: { height: 340, borderRadius: radius.lg, backgroundColor: '#1A1D20', alignItems: 'center', justifyContent: 'center', gap: spacing.sm, overflow: 'hidden' },
   self: { position: 'absolute', top: spacing.md, right: spacing.md, width: 86, height: 116, borderRadius: radius.md, backgroundColor: 'rgba(255,255,255,0.12)', alignItems: 'center', justifyContent: 'center', gap: 4 },
   callBtn: { width: 54, height: 54, borderRadius: 27, backgroundColor: 'rgba(255,255,255,0.18)', alignItems: 'center', justifyContent: 'center' },
   bubble: { maxWidth: '82%', padding: spacing.md, borderRadius: radius.md },

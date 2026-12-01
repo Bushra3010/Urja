@@ -1,18 +1,16 @@
 import { useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { CartButton, ProductCard } from '@/components/domain';
-import { Chip, EmptyState, Input, Row, Screen } from '@/components/ui';
+import { Chip, EmptyState, Header, Icon, Screen } from '@/components/ui';
 import { categories, products } from '@/data/catalog';
-import { useT } from '@/i18n';
-import { colors, font, spacing } from '@/theme';
+import { colors, ff, font, radius, spacing } from '@/theme';
 import type { ProductCategoryId } from '@/types';
 
 type Sort = 'popular' | 'price_asc' | 'price_desc' | 'rating';
 
 export default function Shop() {
-  const t = useT();
   const params = useLocalSearchParams<{ category?: ProductCategoryId; q?: string }>();
   const [category, setCategory] = useState<ProductCategoryId | undefined>(params.category);
   const [query, setQuery] = useState(params.q ?? '');
@@ -46,16 +44,23 @@ export default function Shop() {
 
   return (
     <Screen>
-      <Row style={{ justifyContent: 'space-between' }}>
-        <Text style={font.h1}>{t('shop')}</Text>
-        <CartButton />
-      </Row>
-      <Input icon="magnify" placeholder="Search Ayurvedic products" value={query} onChangeText={setQuery} />
+      <Header title="Health Products" right={<CartButton />} />
+      <View style={styles.search}>
+        <Icon name="magnify" size={22} color={colors.textMuted} />
+        <TextInput
+          placeholder="Search products..."
+          placeholderTextColor={colors.textFaint}
+          value={query}
+          onChangeText={setQuery}
+          style={styles.searchInput}
+          accessibilityLabel="Search products"
+        />
+      </View>
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: spacing.sm }}>
         <Chip label="All" selected={!category} onPress={() => setCategory(undefined)} />
         {categories.map((c) => (
-          <Chip key={c.id} label={c.name} icon={c.icon} selected={category === c.id} onPress={() => setCategory(category === c.id ? undefined : c.id)} />
+          <Chip key={c.id} label={c.name} selected={category === c.id} onPress={() => setCategory(category === c.id ? undefined : c.id)} />
         ))}
       </ScrollView>
 
@@ -81,3 +86,8 @@ export default function Shop() {
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  search: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, backgroundColor: '#EFF0EE', borderRadius: radius.pill, paddingHorizontal: spacing.lg, minHeight: 48 },
+  searchInput: { flex: 1, fontSize: 15, fontFamily: ff('500'), color: colors.text, paddingVertical: spacing.md },
+});

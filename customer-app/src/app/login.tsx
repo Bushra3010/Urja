@@ -1,8 +1,9 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { finishAuth } from '@/components/domain';
+import { brandImages } from '@/data/images';
 import { Button, Chip, Divider, Header, Icon, Input, Row, Screen } from '@/components/ui';
 import { useT } from '@/i18n';
 import { isValidPhone, loginWithEmail, loginWithGoogle, requestOtp } from '@/services/auth';
@@ -52,7 +53,11 @@ export default function Login() {
 
   return (
     <Screen>
-      <Header title={t('login')} subtitle="Welcome back to URJA" back={router.canGoBack()} />
+      <Header title={t('login')} back={router.canGoBack()} />
+      <View style={{ alignItems: 'center', gap: 4, marginBottom: spacing.sm }}>
+        <Image source={brandImages.logo} style={{ width: 200, height: 122 }} resizeMode="contain" accessibilityLabel="Urja Ayurved Center" />
+        <Text style={[font.body, { color: colors.textMuted }]}>Welcome back! Log in to continue</Text>
+      </View>
 
       <Row gap={spacing.sm}>
         <Chip label={t('loginWithMobile')} icon="cellphone" selected={method === 'phone'} onPress={() => setMethod('phone')} />

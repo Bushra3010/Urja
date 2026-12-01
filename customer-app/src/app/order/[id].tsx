@@ -88,8 +88,8 @@ export default function OrderDetail() {
         ) : (
           order.timeline.map((x) => <KeyValue key={x.status + x.at} k={orderStatusLabel[x.status]} v={formatDateTime(x.at)} />)
         )}
-        {__DEV__ && stepIndex >= 0 && stepIndex < FLOW.length - 1 ? (
-          <Button size="sm" variant="ghost" title="[Dev] Advance delivery status" onPress={advance} />
+        {(__DEV__ || process.env.EXPO_PUBLIC_DEMO === "1") && stepIndex >= 0 && stepIndex < FLOW.length - 1 ? (
+          <Button size="sm" variant="ghost" title="[Demo] Advance delivery status" onPress={advance} />
         ) : null}
       </Card>
 
@@ -133,8 +133,8 @@ export default function OrderDetail() {
       {returnable ? (
         <Button variant="secondary" icon="keyboard-return" title={t('requestReturn')} onPress={() => confirmAction(t('requestReturn'), 'Unopened items can be returned within 7 days of delivery. A pickup will be scheduled.', t('requestReturn'), () => updateOrderStatus(order.id, 'return_requested'))} />
       ) : null}
-      {order.status === 'return_requested' && __DEV__ ? (
-        <Button size="sm" variant="ghost" title="[Dev] Mark return refunded" onPress={() => updateOrderStatus(order.id, 'refunded')} />
+      {order.status === 'return_requested' && (__DEV__ || process.env.EXPO_PUBLIC_DEMO === "1") ? (
+        <Button size="sm" variant="ghost" title="[Demo] Mark return refunded" onPress={() => updateOrderStatus(order.id, 'refunded')} />
       ) : null}
 
       {isNew ? <Button variant="ghost" title="Continue shopping" onPress={() => router.replace('/shop')} /> : null}

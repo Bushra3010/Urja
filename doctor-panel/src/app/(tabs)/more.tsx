@@ -5,7 +5,7 @@ import { confirmAction } from '@/components/common';
 import { Avatar, Badge, Card, Divider, ListItem, Rating, Row, Screen } from '@/components/ui';
 import { languages, useT } from '@/i18n';
 import { useDoctor, useMe } from '@/store/DoctorStore';
-import { colors, font, spacing } from '@/theme';
+import { colors, ff, font, spacing } from '@/theme';
 import { initials } from '@urja/shared/format';
 
 export default function More() {
@@ -23,7 +23,7 @@ export default function More() {
           <Avatar label={initials(me.name)} size={60} />
           <View style={{ flex: 1, gap: 2 }}>
             <Text style={font.h3}>{me.name}</Text>
-            <Text style={[font.small, { color: colors.primary, fontWeight: '600' }]}>{me.specialization}</Text>
+            <Text style={[font.small, { color: colors.primary, fontWeight: '600', fontFamily: ff('600') }]}>{me.specialization}</Text>
             <Text style={[font.small, { color: colors.textMuted }]}>{me.qualification} · {me.experienceYears} yrs</Text>
             <Rating value={me.rating} count={me.reviewCount} />
           </View>
@@ -39,6 +39,8 @@ export default function More() {
         <ListItem icon="bell-outline" title={t('notifications')} subtitle={unread ? `${unread} unread` : 'All caught up'} onPress={() => router.push('/notifications')} />
         <Divider />
         <ListItem icon="file-document-multiple-outline" title={t('templates')} subtitle={`${templates.length} saved`} onPress={() => router.push('/templates')} />
+        <Divider />
+        <ListItem icon="clock-outline" title={t('tabAvailability')} subtitle="Clinic timings and online hours" onPress={() => router.push('/availability')} />
         <Divider />
         <ListItem icon="calendar-remove-outline" title={t('leave')} onPress={() => router.push('/leave')} />
       </Card>

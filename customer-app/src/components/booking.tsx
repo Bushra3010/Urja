@@ -4,7 +4,7 @@ import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, Text, View
 import { useT } from '@/i18n';
 import { paymentLabel, paymentMethods, simulatedGateway } from '@/services/payments';
 import { availableDates, generateSlots } from '@/services/scheduling';
-import { colors, font, radius, spacing } from '@/theme';
+import { colors, ff, font, radius, spacing } from '@/theme';
 import type { Appointment, ConsultMode, Doctor, PaymentMethodId, Slot } from '@/types';
 import { dayShort, formatTime, fromISODate, rupees } from '@/utils/format';
 import { Button, Icon, Notice, Row } from './ui';
@@ -18,10 +18,9 @@ export function DateStrip({ dates, value, onChange }: { dates: string[]; value?:
         const selected = iso === value;
         return (
           <Pressable key={iso} onPress={() => onChange(iso)} style={[styles.date, selected && styles.dateSelected]} accessibilityState={{ selected }}>
-            <Text style={[font.tiny, { color: selected ? 'rgba(255,255,255,0.85)' : colors.textMuted }]}>{dayShort(d.getDay()).toUpperCase()}</Text>
-            <Text style={[font.h2, { color: selected ? '#fff' : colors.text }]}>{d.getDate()}</Text>
-            <Text style={[font.tiny, { color: selected ? 'rgba(255,255,255,0.85)' : colors.textMuted }]}>
-              {d.toLocaleString('en-IN', { month: 'short' }).toUpperCase()}
+            <Text style={[font.smallStrong, { color: selected ? '#fff' : colors.text }]}>{dayShort(d.getDay())}</Text>
+            <Text style={[font.small, { color: selected ? 'rgba(255,255,255,0.9)' : colors.textMuted }]}>
+              {d.getDate()} {d.toLocaleString('en-IN', { month: 'short' })}
             </Text>
           </Pressable>
         );
@@ -185,7 +184,7 @@ export function PaymentSheet({
           </Row>
           <View style={styles.amountBox}>
             <Text style={[font.small, { color: colors.textMuted }]}>Amount payable</Text>
-            <Text style={{ fontSize: 32, fontWeight: '800', color: colors.text }}>{rupees(amount)}</Text>
+            <Text style={{ fontSize: 32, fontWeight: '800', fontFamily: ff('800'), color: colors.text }}>{rupees(amount)}</Text>
             <Text style={[font.smallStrong, { color: colors.primary }]}>via {paymentLabel(method)}</Text>
           </View>
 
@@ -224,10 +223,10 @@ export function PaymentSheet({
 }
 
 const styles = StyleSheet.create({
-  date: { width: 62, paddingVertical: spacing.sm, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, alignItems: 'center', gap: 2 },
-  dateSelected: { backgroundColor: colors.primary, borderColor: colors.primary },
+  date: { width: 60, paddingVertical: spacing.sm + 2, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, alignItems: 'center', gap: 2 },
+  dateSelected: { backgroundColor: colors.accent, borderColor: colors.accent },
   slotGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  slot: { width: '31.5%', paddingVertical: spacing.sm + 2, borderRadius: radius.sm, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, alignItems: 'center' },
+  slot: { width: '31.5%', paddingVertical: spacing.sm + 4, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, alignItems: 'center' },
   slotSelected: { backgroundColor: colors.primary, borderColor: colors.primary },
   slotDisabled: { backgroundColor: colors.surfaceMuted, borderColor: colors.surfaceMuted },
   methodBox: { backgroundColor: colors.surface, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' },

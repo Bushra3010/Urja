@@ -10,7 +10,7 @@ import { Share, Text, View } from 'react-native';
 import { AppointmentCard } from '@/components/AppointmentCard';
 import { Badge, Button, Card, Chip, EmptyState, Header, Icon, Input, Notice, Row, Screen, SectionHeader } from '@/components/ui';
 import { useApp } from '@/store/AppStore';
-import { colors, font, spacing } from '@/theme';
+import { colors, ff, font, spacing } from '@/theme';
 import type { MedicalRecord } from '@/types';
 import { formatDate, toISODate } from '@/utils/format';
 
@@ -114,7 +114,7 @@ export default function Records() {
                   <Row key={m.name} style={{ alignItems: 'flex-start' }}>
                     <Icon name="circle-small" size={18} color={colors.textMuted} />
                     <Text style={[font.small, { flex: 1 }]}>
-                      <Text style={{ fontWeight: '700' }}>{m.name}</Text> — {m.dosage} · {m.duration}
+                      <Text style={{ fontWeight: '700', fontFamily: ff('700') }}>{m.name}</Text> — {m.dosage} · {m.duration}
                     </Text>
                   </Row>
                 ))}

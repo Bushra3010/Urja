@@ -1,19 +1,13 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { Redirect, router } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button, Icon, Row } from '@/components/ui';
+import { brandImages } from '@/data/images';
 import { languages, useT } from '@/i18n';
 import { useApp } from '@/store/AppStore';
-import { colors, font, gradients, radius, spacing } from '@/theme';
-
-const highlights = [
-  { icon: 'video-outline', text: 'Online video, audio & chat consultations' },
-  { icon: 'hospital-building', text: 'In-clinic appointments across cities' },
-  { icon: 'leaf', text: 'Authentic Ayurvedic products, delivered' },
-  { icon: 'shield-lock-outline', text: 'Private & confidential health records' },
-];
+import { colors, ff, font, gradients, radius, spacing } from '@/theme';
 
 export default function Welcome() {
   const t = useT();
@@ -21,55 +15,67 @@ export default function Welcome() {
   if (session) return <Redirect href="/" />;
 
   return (
-    <LinearGradient colors={gradients.hero} style={{ flex: 1 }}>
-      <SafeAreaView style={styles.safe}>
-        <Row style={{ justifyContent: 'flex-end' }} gap={6}>
+    <View style={{ flex: 1, backgroundColor: '#fff' }}>
+      <LinearGradient colors={['#F7F8F4', '#FFFFFF']} style={StyleSheet.absoluteFill} />
+      {/* Leaf accents */}
+      <View style={[styles.leaf, { top: -18, right: -14, transform: [{ rotate: '-30deg' }] }]}>
+        <Icon name="leaf" size={110} color="#CFEBC4" />
+      </View>
+      <View style={[styles.leaf, { top: 170, left: -40, transform: [{ rotate: '40deg' }] }]}>
+        <Icon name="leaf" size={80} color="#E1F2DA" />
+      </View>
+
+      <SafeAreaView edges={['top']} style={{ flex: 1 }}>
+        <Row style={{ justifyContent: 'flex-end', paddingHorizontal: spacing.lg, paddingTop: spacing.sm }} gap={6}>
           {languages.map((l) => (
             <Pressable key={l.code} onPress={() => setLanguage(l.code)} style={[styles.lang, language === l.code && styles.langActive]}>
-              <Text style={[font.smallStrong, { color: language === l.code ? colors.primary : '#fff' }]}>{l.native}</Text>
+              <Text style={[font.smallStrong, { color: language === l.code ? '#fff' : colors.primary }]}>{l.native}</Text>
             </Pressable>
           ))}
         </Row>
 
-        <View style={{ flex: 1, justifyContent: 'center', gap: spacing.xl }}>
-          <View style={styles.logo}>
-            <Icon name="leaf" size={40} color={colors.accent} />
-          </View>
-          <View style={{ gap: spacing.sm }}>
-            <Text style={styles.brand}>URJA</Text>
-            <Text style={[font.h1, { color: '#fff' }]}>{t('welcomeTitle')}</Text>
-            <Text style={[font.body, { color: 'rgba(255,255,255,0.85)', lineHeight: 22 }]}>{t('welcomeBody')}</Text>
-          </View>
-          <View style={{ gap: spacing.md }}>
-            {highlights.map((h) => (
-              <Row key={h.icon} gap={spacing.md}>
-                <View style={styles.bullet}>
-                  <Icon name={h.icon} size={18} color={colors.accent} />
-                </View>
-                <Text style={[font.body, { color: '#fff', flex: 1 }]}>{h.text}</Text>
-              </Row>
-            ))}
-          </View>
+        <View style={styles.brandBlock}>
+          <Image source={brandImages.logo} style={styles.logo} resizeMode="contain" accessibilityLabel="Urja Ayurved Center" />
+          <Text style={styles.tagline}>संपूर्ण आरोग्य... आनंदी जीवन...</Text>
         </View>
 
-        <View style={{ gap: spacing.md }}>
-          <Button title={t('getStarted')} variant="gold" onPress={() => router.push('/login')} />
-          <Button
-            title={t('browseAsGuest')}
-            variant="onDark"
-            onPress={() => continueAsGuest()}
-          />
+        <View style={{ flex: 1, justifyContent: 'flex-end' }}>
+          <View>
+            <Image source={brandImages.couple} style={styles.couple} resizeMode="cover" />
+            <LinearGradient colors={['#F9FAF6', 'rgba(249,250,246,0)']} style={styles.coupleFade} pointerEvents="none" />
+          </View>
+          <LinearGradient colors={gradients.hero} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.wave}>
+            <SafeAreaView edges={['bottom']} style={{ gap: spacing.md }}>
+              <View style={{ alignItems: 'center', gap: 2 }}>
+                <Text style={styles.priority}>Your Health</Text>
+                <Text style={styles.priority}>Our Priority</Text>
+                <Text style={[font.small, { color: 'rgba(255,255,255,0.85)', textAlign: 'center', marginTop: 4 }]}>{t('welcomeTitle')}</Text>
+              </View>
+              <Button title={t('getStarted')} variant="orange" icon="arrow-right" onPress={() => router.push('/login')} />
+              <Button title={t('browseAsGuest')} variant="onDark" onPress={() => continueAsGuest()} />
+            </SafeAreaView>
+          </LinearGradient>
         </View>
       </SafeAreaView>
-    </LinearGradient>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, padding: spacing.xl, gap: spacing.lg },
-  lang: { paddingHorizontal: spacing.md, paddingVertical: 6, borderRadius: radius.pill, borderWidth: 1, borderColor: 'rgba(255,255,255,0.4)' },
-  langActive: { backgroundColor: '#fff', borderColor: '#fff' },
-  logo: { width: 76, height: 76, borderRadius: 24, backgroundColor: 'rgba(255,255,255,0.12)', alignItems: 'center', justifyContent: 'center' },
-  brand: { color: colors.accent, fontSize: 15, fontWeight: '800', letterSpacing: 6 },
-  bullet: { width: 34, height: 34, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.12)', alignItems: 'center', justifyContent: 'center' },
+  leaf: { position: 'absolute' },
+  lang: { paddingHorizontal: spacing.md, paddingVertical: 6, borderRadius: radius.pill, borderWidth: 1, borderColor: '#E8EAE7', backgroundColor: 'rgba(255,255,255,0.8)' },
+  langActive: { backgroundColor: colors.primary, borderColor: colors.primary },
+  brandBlock: { alignItems: 'center', paddingTop: spacing.lg, gap: spacing.sm },
+  logo: { width: 260, height: 160 },
+  tagline: { color: '#2C7A2E', fontSize: 16, fontWeight: '700', fontFamily: ff('700'), fontStyle: 'italic' },
+  couple: { width: '100%', height: 250, marginBottom: -40 },
+  coupleFade: { position: 'absolute', top: 0, left: 0, right: 0, height: 70 },
+  wave: {
+    borderTopLeftRadius: 220,
+    borderTopRightRadius: 40,
+    paddingTop: spacing.xxxl + spacing.md,
+    paddingHorizontal: spacing.xl,
+    paddingBottom: spacing.xl,
+  },
+  priority: { color: '#fff', fontSize: 24, fontWeight: '800', fontFamily: ff('800'), letterSpacing: -0.3, lineHeight: 28 },
 });

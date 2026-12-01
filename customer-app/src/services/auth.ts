@@ -27,7 +27,8 @@ export async function requestOtp(phone: string) {
 export async function verifyOtp(phone: string, code: string): Promise<User> {
   await wait();
   if (code !== DEMO_OTP) throw new Error('Incorrect OTP. Please try again.');
-  return { id: newId('U'), name: '', phone, emailVerified: false, phoneVerified: true, provider: 'phone' };
+  // Demo profile (matches the brand mockup) until the real backend returns the account.
+  return { id: newId('U'), name: 'Rahul Sharma', email: 'rahul@gmail.com', phone, emailVerified: false, phoneVerified: true, provider: 'phone' };
 }
 
 export async function loginWithEmail(email: string, password: string): Promise<User> {

@@ -2,16 +2,19 @@
  * URJA UI kit: the small set of primitives every screen is composed from.
  */
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import React from 'react';
 import {
   ActivityIndicator,
+  Image,
   Pressable,
   ScrollView,
   StyleSheet,
   Text,
   TextInput,
   View,
+  type ImageSourcePropType,
   type PressableProps,
   type ScrollViewProps,
   type StyleProp,
@@ -21,7 +24,7 @@ import {
 } from 'react-native';
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 
-import { colors, font, radius, shadow, spacing } from '@/theme';
+import { colors, ff, font, gradients, radius, shadow, spacing } from '@/theme';
 
 export type IconName = React.ComponentProps<typeof MaterialCommunityIcons>['name'];
 
@@ -68,14 +71,16 @@ export function Header({ title, subtitle, right, back = true }: { title: string;
           style={styles.iconBtn}
           hitSlop={8}
         >
-          <Icon name="arrow-left" size={22} />
+          <Icon name="chevron-left" size={30} />
         </Pressable>
-      ) : null}
-      <View style={{ flex: 1 }}>
-        <Text style={font.h2} numberOfLines={1}>{title}</Text>
+      ) : (
+        <View style={{ width: 40 }} />
+      )}
+      <View style={{ flex: 1, alignItems: 'center' }}>
+        <Text style={[font.h3, { fontSize: 19 }]} numberOfLines={1}>{title}</Text>
         {subtitle ? <Text style={[font.small, { color: colors.textMuted }]} numberOfLines={1}>{subtitle}</Text> : null}
       </View>
-      {right}
+      <View style={{ minWidth: 40, alignItems: 'flex-end' }}>{right}</View>
     </View>
   );
 }
@@ -150,7 +155,7 @@ export function Divider({ style }: { style?: StyleProp<ViewStyle> }) {
 }
 
 // ---------- controls ----------
-type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger' | 'gold' | 'onDark';
+type ButtonVariant = 'primary' | 'orange' | 'secondary' | 'outline' | 'ghost' | 'danger' | 'gold' | 'onDark';
 
 export function Button({
   title,
@@ -188,25 +193,27 @@ export function Button({
       ]}
       {...rest}
     >
+      {v.gradient ? <LinearGradient colors={v.gradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} /> : null}
       {loading ? (
         <ActivityIndicator color={v.fg} />
       ) : (
         <>
           {icon ? <Icon name={icon} size={size === 'sm' ? 16 : 19} color={v.fg} /> : null}
-          <Text style={[size === 'sm' ? font.smallStrong : font.bodyStrong, { color: v.fg }]}>{title}</Text>
+          <Text numberOfLines={1} style={[size === 'sm' ? font.smallStrong : font.bodyStrong, { color: v.fg, flexShrink: 1 }]}>{title}</Text>
         </>
       )}
     </Pressable>
   );
 }
 
-const buttonVariants: Record<ButtonVariant, { bg: string; fg: string; border: string }> = {
-  primary: { bg: colors.primary, fg: colors.onPrimary, border: colors.primary },
+const buttonVariants: Record<ButtonVariant, { bg: string; fg: string; border: string; gradient?: readonly [string, string] }> = {
+  primary: { bg: colors.primary, fg: colors.onPrimary, border: 'transparent', gradient: gradients.hero },
+  orange: { bg: colors.accent, fg: colors.text, border: 'transparent', gradient: gradients.gold },
   secondary: { bg: colors.primaryLight, fg: colors.primary, border: colors.primaryLight },
   outline: { bg: 'transparent', fg: colors.primary, border: colors.primary },
   ghost: { bg: 'transparent', fg: colors.primary, border: 'transparent' },
   danger: { bg: colors.dangerLight, fg: colors.danger, border: colors.dangerLight },
-  gold: { bg: colors.accent, fg: '#fff', border: colors.accent },
+  gold: { bg: colors.accent, fg: colors.text, border: colors.accent },
   onDark: { bg: 'transparent', fg: '#fff', border: 'rgba(255,255,255,0.5)' },
 };
 
@@ -218,8 +225,8 @@ export function Chip({ label, selected, onPress, icon, style }: { label: string;
       accessibilityState={{ selected: !!selected }}
       style={[styles.chip, selected && styles.chipSelected, style]}
     >
-      {icon ? <Icon name={icon} size={16} color={selected ? colors.onPrimary : colors.primary} /> : null}
-      <Text style={[font.smallStrong, { color: selected ? colors.onPrimary : colors.text }]}>{label}</Text>
+      {icon ? <Icon name={icon} size={16} color={selected ? '#fff' : colors.text} /> : null}
+      <Text style={[font.smallStrong, { color: selected ? '#fff' : colors.text }]}>{label}</Text>
     </Pressable>
   );
 }
@@ -231,7 +238,7 @@ export function Badge({ label, tone = 'success', style }: { label: string; tone?
     danger: [colors.dangerLight, colors.danger],
     info: [colors.infoLight, colors.info],
     neutral: [colors.surfaceMuted, colors.textMuted],
-    gold: [colors.accentLight, colors.accent],
+    gold: [colors.accentLight, colors.warning],
   } as const;
   const [bg, fg] = map[tone];
   return (
@@ -276,10 +283,25 @@ export function Stepper({ value, onChange, min = 0, max = 10 }: { value: number;
 }
 
 // ---------- display ----------
-export function Avatar({ label, size = 56, tint = colors.primaryLight, color = colors.primary }: { label: string; size?: number; tint?: string; color?: string }) {
+export function Avatar({
+  label,
+  size = 56,
+  tint = colors.primaryLight,
+  color = colors.primary,
+  source,
+}: {
+  label: string;
+  size?: number;
+  tint?: string;
+  color?: string;
+  source?: ImageSourcePropType;
+}) {
+  if (source) {
+    return <Image source={source} style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: tint }} resizeMode="cover" />;
+  }
   return (
     <View style={{ width: size, height: size, borderRadius: size / 2.6, backgroundColor: tint, alignItems: 'center', justifyContent: 'center' }}>
-      <Text style={{ color, fontWeight: '700', fontSize: size * 0.36 }}>{label}</Text>
+      <Text style={{ color, fontWeight: '700', fontFamily: ff('700'), fontSize: size * 0.36 }}>{label}</Text>
     </View>
   );
 }
@@ -332,18 +354,18 @@ const styles = StyleSheet.create({
   screenContent: { padding: spacing.lg, paddingBottom: spacing.xxxl * 2, gap: spacing.lg },
   footer: { backgroundColor: colors.surface, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border, paddingHorizontal: spacing.lg, paddingTop: spacing.md, paddingBottom: spacing.md },
   header: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginBottom: spacing.xs },
-  iconBtn: { width: 40, height: 40, borderRadius: radius.md, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.border },
+  iconBtn: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: -spacing.xs },
-  card: { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, ...shadow.card },
+  card: { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: '#EEEFED', ...shadow.card },
   listItem: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.md, paddingHorizontal: spacing.lg },
   listIcon: { width: 38, height: 38, borderRadius: radius.md, backgroundColor: colors.primaryLight, alignItems: 'center', justifyContent: 'center' },
-  button: { minHeight: 50, borderRadius: radius.md, paddingHorizontal: spacing.xl, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm, borderWidth: 1.5 },
-  buttonSm: { minHeight: 38, paddingHorizontal: spacing.md, borderRadius: radius.sm },
-  chip: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, paddingHorizontal: spacing.md, paddingVertical: spacing.sm, borderRadius: radius.pill, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
-  chipSelected: { backgroundColor: colors.primary, borderColor: colors.primary },
+  button: { minHeight: 52, borderRadius: radius.pill, paddingHorizontal: spacing.lg, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm, borderWidth: 1.5, overflow: 'hidden' },
+  buttonSm: { minHeight: 40, paddingHorizontal: spacing.md },
+  chip: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, paddingHorizontal: spacing.lg, paddingVertical: spacing.sm + 2, borderRadius: radius.pill, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
+  chipSelected: { backgroundColor: colors.accent, borderColor: colors.accent },
   badge: { alignSelf: 'flex-start', paddingHorizontal: spacing.sm, paddingVertical: 3, borderRadius: radius.pill },
   input: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, paddingHorizontal: spacing.md, minHeight: 50 },
-  inputText: { flex: 1, fontSize: 16, color: colors.text, paddingVertical: spacing.md },
+  inputText: { flex: 1, fontSize: 16, fontFamily: ff('500'), color: colors.text, paddingVertical: spacing.md },
   stepper: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, borderWidth: 1, borderColor: colors.border, borderRadius: radius.pill, paddingHorizontal: spacing.xs, paddingVertical: 2, backgroundColor: colors.surface },
   stepBtn: { width: 30, height: 30, alignItems: 'center', justifyContent: 'center' },
   empty: { alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.xxxl, paddingHorizontal: spacing.xl },

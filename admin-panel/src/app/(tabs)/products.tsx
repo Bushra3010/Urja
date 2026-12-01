@@ -1,9 +1,10 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Text } from 'react-native';
+import { Image, View as RNView, Text } from 'react-native';
 
 import { DataTable, PageHeader, Segmented } from '@/components/common';
 import { Badge, Button, Input, Row, Screen } from '@/components/ui';
+import { productImage } from '@/data/images';
 import { useAdmin } from '@/store/AdminStore';
 import { colors, font } from '@/theme';
 import { categories } from '@urja/shared/catalog';
@@ -43,7 +44,19 @@ export default function Products() {
         rowKey={(p) => p.id}
         onRowPress={(p) => router.push(`/product/${p.id}`)}
         columns={[
-          { key: 'name', title: 'Product', flex: 1.6, render: (p) => p.name },
+          {
+            key: 'name',
+            title: 'Product',
+            flex: 1.6,
+            render: (p) => (
+              <Row gap={10} style={{ flexShrink: 1 }}>
+                <RNView style={{ width: 40, height: 40, borderRadius: 10, backgroundColor: '#F4F5F3', alignItems: 'center', justifyContent: 'center' }}>
+                  <Image source={productImage(p.id)} style={{ width: 34, height: 34 }} resizeMode="contain" />
+                </RNView>
+                <Text style={[font.bodyStrong, { flexShrink: 1 }]} numberOfLines={2}>{p.name}</Text>
+              </Row>
+            ),
+          },
           { key: 'cat', title: 'Category', flex: 1.1, wideOnly: true, render: (p) => categories.find((c) => c.id === p.categoryId)?.name ?? p.categoryId },
           { key: 'price', title: 'Price', flex: 0.8, render: (p) => `${rupees(p.price)}${p.mrp > p.price ? ` / ${rupees(p.mrp)}` : ''}` },
           {

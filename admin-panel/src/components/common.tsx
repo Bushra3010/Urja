@@ -92,7 +92,7 @@ export function Segmented<T extends string>({ options, value, onChange }: { opti
         const sel = o.value === value;
         return (
           <Pressable key={o.value} onPress={() => onChange(o.value)} accessibilityRole="tab" accessibilityState={{ selected: sel }} style={[styles.segBtn, sel && styles.segActive]}>
-            <Text style={[font.smallStrong, { color: sel ? colors.primary : colors.textMuted }]} numberOfLines={1}>
+            <Text style={[font.smallStrong, { color: sel ? '#fff' : colors.text }]} numberOfLines={1}>
               {o.label}
               {o.count != null ? ` (${o.count})` : ''}
             </Text>
@@ -266,10 +266,10 @@ export function goBack(fallback: string) {
 }
 
 const styles = StyleSheet.create({
-  statIcon: { width: 36, height: 36, borderRadius: 12, alignItems: 'center', justifyContent: 'center', marginBottom: 4 },
-  segment: { flexDirection: 'row', backgroundColor: colors.surfaceMuted, borderRadius: radius.md, padding: 3, flexGrow: 1 },
-  segBtn: { flexGrow: 1, alignItems: 'center', paddingVertical: spacing.sm, paddingHorizontal: spacing.md, borderRadius: radius.sm },
-  segActive: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
+  statIcon: { width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center', marginBottom: 6 },
+  segment: { flexDirection: 'row', backgroundColor: colors.surfaceMuted, borderRadius: radius.pill, padding: 4, flexGrow: 1 },
+  segBtn: { flexGrow: 1, alignItems: 'center', paddingVertical: spacing.sm + 2, paddingHorizontal: spacing.md, borderRadius: radius.pill },
+  segActive: { backgroundColor: colors.primary },
   tr: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingHorizontal: spacing.lg, paddingVertical: spacing.md },
   th: { backgroundColor: colors.surfaceMuted, paddingVertical: spacing.sm },
   trBorder: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },

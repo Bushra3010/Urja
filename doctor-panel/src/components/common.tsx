@@ -96,7 +96,7 @@ export function Segmented<T extends string>({ options, value, onChange }: { opti
           accessibilityState={{ selected: o.value === value }}
           style={[styles.segBtn, o.value === value && styles.segActive]}
         >
-          <Text style={[font.smallStrong, { color: o.value === value ? colors.primary : colors.textMuted }]} numberOfLines={1}>{o.label}</Text>
+          <Text style={[font.smallStrong, { color: o.value === value ? '#fff' : colors.text }]} numberOfLines={1}>{o.label}</Text>
         </Pressable>
       ))}
     </View>
@@ -172,10 +172,10 @@ const styles = StyleSheet.create({
   time: { width: 58, alignItems: 'center' },
   stat: { flexGrow: 1 },
   statInner: { gap: 4 },
-  statIcon: { width: 36, height: 36, borderRadius: 12, alignItems: 'center', justifyContent: 'center', marginBottom: 4 },
-  segment: { flexDirection: 'row', backgroundColor: colors.surfaceMuted, borderRadius: radius.md, padding: 3 },
-  segBtn: { flex: 1, alignItems: 'center', paddingVertical: spacing.sm, borderRadius: radius.sm },
-  segActive: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
+  statIcon: { width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center', marginBottom: 6 },
+  segment: { flexDirection: 'row', backgroundColor: colors.surfaceMuted, borderRadius: radius.pill, padding: 4 },
+  segBtn: { flex: 1, alignItems: 'center', paddingVertical: spacing.sm + 2, borderRadius: radius.pill },
+  segActive: { backgroundColor: colors.primary },
   date: { width: 62, paddingVertical: spacing.sm, borderRadius: radius.md, alignItems: 'center', backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, gap: 1 },
   dateSel: { backgroundColor: colors.primary, borderColor: colors.primary },
   slots: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },

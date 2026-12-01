@@ -6,6 +6,7 @@ import { useNames } from '@/components/admin';
 import { Columns, confirmAction, goBack, showMessage, StatCard } from '@/components/common';
 import { DoctorForm } from '@/components/DoctorForm';
 import { Avatar, Badge, Button, Card, EmptyState, Header, KeyValue, ListItem, Notice, Row, Screen, SectionHeader } from '@/components/ui';
+import { doctorPhoto } from '@/data/images';
 import { useAdmin } from '@/store/AdminStore';
 import { colors, font, spacing } from '@/theme';
 import { dayShort, formatDate, formatTime, initials, rupees, toISODate } from '@urja/shared/format';
@@ -133,7 +134,7 @@ function ExistingDoctor({ id }: { id: string }) {
           <SectionHeader title="Profile" action="Edit" onAction={() => setEditing(true)} />
           <Card style={{ gap: spacing.sm }}>
             <Row gap={spacing.md}>
-              <Avatar label={initials(d.name)} size={52} />
+              <Avatar label={initials(d.name)} size={52} source={doctorPhoto(d.id)} />
               <View style={{ flex: 1 }}>
                 <Text style={font.h3}>{d.name}</Text>
                 <Text style={[font.small, { color: colors.textMuted }]}>{d.qualification} · {d.experienceYears} yrs</Text>

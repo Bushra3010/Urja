@@ -4,10 +4,11 @@ import { Text, View } from 'react-native';
 
 import { ReasonForm, useNames } from '@/components/admin';
 import { DataTable, PageHeader, Segmented, showMessage } from '@/components/common';
-import { Badge, Button, Card, Row, Screen } from '@/components/ui';
+import { Avatar, Badge, Button, Card, Row, Screen } from '@/components/ui';
+import { doctorPhoto } from '@/data/images';
 import { useAdmin } from '@/store/AdminStore';
 import { colors, font, spacing } from '@/theme';
-import { formatDateTime, rupees, toISODate } from '@urja/shared/format';
+import { formatDateTime, initials, rupees, toISODate } from '@urja/shared/format';
 import type { Doctor } from '@urja/shared/types';
 
 type View_ = 'all' | 'requests';
@@ -49,7 +50,17 @@ export default function Doctors() {
           rowKey={(d) => d.id}
           onRowPress={(d) => router.push(`/doctor/${d.id}`)}
           columns={[
-            { key: 'name', title: 'Doctor', flex: 1.4, render: (d) => d.name },
+            {
+              key: 'name',
+              title: 'Doctor',
+              flex: 1.4,
+              render: (d) => (
+                <Row gap={10} style={{ flexShrink: 1 }}>
+                  <Avatar label={initials(d.name)} size={38} source={doctorPhoto(d.id)} />
+                  <Text style={[font.bodyStrong, { flexShrink: 1 }]} numberOfLines={1}>{d.name}</Text>
+                </Row>
+              ),
+            },
             { key: 'spec', title: 'Specialisation', flex: 1.5, render: (d) => d.specialization },
             {
               key: 'status',

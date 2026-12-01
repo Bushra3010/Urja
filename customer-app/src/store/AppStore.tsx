@@ -79,14 +79,14 @@ function seedForNewUser(user: User): Partial<PersistedState> {
     ],
     records: [
       {
-        id: 'REC-DEMO1', type: 'prescription', title: 'Prescription — Lower back pain', doctorName: 'Dr. Rajesh Kulkarni', date,
+        id: 'REC-DEMO1', type: 'prescription', title: 'Prescription — Lower back pain', doctorName: 'Dr. Rohit Patil', date,
         notes: 'Avoid cold foods. Warm sesame oil massage daily. Follow up in 3 weeks.',
         medicines: [
           { name: 'Yograj Guggulu', dosage: '2 tabs twice daily after food', duration: '21 days' },
           { name: 'Mahanarayan Oil', dosage: 'Local application at night', duration: '21 days' },
         ],
       },
-      { id: 'REC-DEMO2', type: 'consultation', title: 'Consultation summary', doctorName: 'Dr. Rajesh Kulkarni', date, notes: 'Vata imbalance; lumbar stiffness. Panchakarma (Kati Basti) suggested.' },
+      { id: 'REC-DEMO2', type: 'consultation', title: 'Consultation summary', doctorName: 'Dr. Rohit Patil', date, notes: 'Vata imbalance; lumbar stiffness. Panchakarma (Kati Basti) suggested.' },
     ],
     notifications: [
       { id: 'N-WELCOME', type: 'offer', title: 'Welcome to URJA 🌿', body: 'Use WELCOME100 for ₹100 off your first order.', at: new Date().toISOString(), read: false },

@@ -6,7 +6,7 @@ import { Pressable, Text, View } from 'react-native';
 import { DoctorCard, showMessage } from '@/components/domain';
 import { Badge, Button, Card, Chip, Header, Icon, Input, Notice, Row, Screen, SectionHeader } from '@/components/ui';
 import { articles, doctors, faqs, mythsFacts } from '@/data/catalog';
-import { colors, font, radius, spacing } from '@/theme';
+import { colors, ff, font, radius, spacing } from '@/theme';
 import type { Article } from '@/types';
 
 const videos = [
@@ -64,11 +64,11 @@ export default function Wellness() {
         <Card key={m.myth} style={{ gap: spacing.sm }}>
           <Row style={{ alignItems: 'flex-start' }}>
             <Icon name="close-circle" size={18} color={colors.danger} />
-            <Text style={[font.small, { flex: 1 }]}><Text style={{ fontWeight: '700' }}>Myth: </Text>{m.myth}</Text>
+            <Text style={[font.small, { flex: 1 }]}><Text style={{ fontWeight: '700', fontFamily: ff('700') }}>Myth: </Text>{m.myth}</Text>
           </Row>
           <Row style={{ alignItems: 'flex-start' }}>
             <Icon name="check-circle" size={18} color={colors.success} />
-            <Text style={[font.small, { flex: 1 }]}><Text style={{ fontWeight: '700' }}>Fact: </Text>{m.fact}</Text>
+            <Text style={[font.small, { flex: 1 }]}><Text style={{ fontWeight: '700', fontFamily: ff('700') }}>Fact: </Text>{m.fact}</Text>
           </Row>
         </Card>
       ))}

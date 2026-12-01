@@ -7,7 +7,7 @@ import { Badge, Button, Card, EmptyState, Header, Icon, Notice, Rating, Row, Scr
 import { categories, products } from '@/data/catalog';
 import { useT } from '@/i18n';
 import { useApp } from '@/store/AppStore';
-import { colors, font, spacing } from '@/theme';
+import { colors, ff, font, spacing } from '@/theme';
 import { discountPct, rupees } from '@/utils/format';
 
 export default function ProductDetail() {
@@ -38,9 +38,9 @@ export default function ProductDetail() {
     <Screen
       footer={
         product.inStock ? (
-          <Row gap={spacing.md}>
+          <Row gap={spacing.sm}>
             <Stepper value={qty} onChange={setQty} min={1} />
-            <Button style={{ flex: 1 }} variant="secondary" icon="cart-plus" title={t('addToCart')} onPress={() => addToCart(product.id, qty)} />
+            <Button style={{ flex: 1 }} variant="secondary" title={t('addToCart')} onPress={() => addToCart(product.id, qty)} />
             <Button
               style={{ flex: 1 }}
               title={t('buyNow')}
@@ -75,7 +75,7 @@ export default function ProductDetail() {
         <Text style={[font.body, { color: colors.textMuted }]}>{product.shortDescription} · {product.size}</Text>
         <Rating value={product.rating} count={product.reviewCount} />
         <Row style={{ marginTop: spacing.xs }}>
-          <Text style={{ fontSize: 26, fontWeight: '800', color: colors.text }}>{rupees(product.price)}</Text>
+          <Text style={{ fontSize: 26, fontWeight: '800', fontFamily: ff('800'), color: colors.text }}>{rupees(product.price)}</Text>
           {off ? <Text style={[font.body, { color: colors.textFaint, textDecorationLine: 'line-through' }]}>MRP {rupees(product.mrp)}</Text> : null}
           {off ? <Badge label={`${off}% OFF`} tone="success" /> : null}
         </Row>
@@ -130,7 +130,7 @@ export default function ProductDetail() {
       <SectionHeader title={t('reviews')} />
       <Card style={{ gap: spacing.md }}>
         <Row>
-          <Text style={{ fontSize: 34, fontWeight: '800' }}>{product.rating.toFixed(1)}</Text>
+          <Text style={{ fontSize: 34, fontWeight: '800', fontFamily: ff('800') }}>{product.rating.toFixed(1)}</Text>
           <View>
             <Row gap={2}>
               {[1, 2, 3, 4, 5].map((i) => (
