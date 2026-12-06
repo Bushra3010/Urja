@@ -16,15 +16,15 @@ export default function Profile() {
   const { user, signOut, language, loyaltyPoints, unreadCount } = useApp();
 
   const main: Item[] = [
-    { icon: 'calendar-month', tint: '#1A1C1E', title: t('myAppointments'), href: '/appointments' },
-    { icon: 'cart', tint: '#1A1C1E', title: t('myOrders'), href: '/orders' },
-    { icon: 'file-document-outline', tint: '#1A1C1E', title: t('medicalRecords'), href: '/records' },
-    { icon: 'prescription', tint: '#1A1C1E', title: 'Prescription', href: { pathname: '/records', params: { type: 'prescription' } } },
-    { icon: 'map-marker', tint: '#1A1C1E', title: t('savedAddresses'), href: '/addresses' },
-    { icon: 'bell', tint: '#1A1C1E', title: 'Notification Settings', href: '/notifications', badge: unreadCount ? String(unreadCount) : undefined },
-    { icon: 'gift-outline', tint: '#1A1C1E', title: 'Refer & Earn', href: '/offers', sub: loyaltyPoints ? `${loyaltyPoints} points` : undefined },
-    { icon: 'help-circle-outline', tint: '#1A1C1E', title: t('helpSupport'), href: '/support' },
-    { icon: 'information-outline', tint: '#1A1C1E', title: 'About App', href: '/privacy' },
+    { icon: 'calendar-month', tint: colors.primary, title: t('myAppointments'), href: '/appointments' },
+    { icon: 'cart', tint: colors.primary, title: t('myOrders'), href: '/orders' },
+    { icon: 'file-document-outline', tint: colors.primary, title: t('medicalRecords'), href: '/records' },
+    { icon: 'prescription', tint: colors.primary, title: 'Prescription', href: { pathname: '/records', params: { type: 'prescription' } } },
+    { icon: 'map-marker', tint: colors.primary, title: t('savedAddresses'), href: '/addresses' },
+    { icon: 'bell', tint: colors.primary, title: 'Notification Settings', href: '/notifications', badge: unreadCount ? String(unreadCount) : undefined },
+    { icon: 'gift-outline', tint: colors.primary, title: 'Refer & Earn', href: '/offers', sub: loyaltyPoints ? `${loyaltyPoints} points` : undefined },
+    { icon: 'help-circle-outline', tint: colors.primary, title: t('helpSupport'), href: '/support' },
+    { icon: 'information-outline', tint: colors.primary, title: 'About App', href: '/privacy' },
   ];
   const more: Item[] = [
     { icon: 'heart-outline', tint: colors.danger, title: t('wishlist'), href: '/wishlist' },

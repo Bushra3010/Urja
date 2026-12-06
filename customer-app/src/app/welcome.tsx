@@ -3,7 +3,7 @@ import { Redirect, router } from 'expo-router';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Button, Icon, Row } from '@/components/ui';
+import { Button, Row } from '@/components/ui';
 import { brandImages } from '@/data/images';
 import { languages, useT } from '@/i18n';
 import { useApp } from '@/store/AppStore';
@@ -17,13 +17,6 @@ export default function Welcome() {
   return (
     <View style={{ flex: 1, backgroundColor: '#fff' }}>
       <LinearGradient colors={['#F7F8F4', '#FFFFFF']} style={StyleSheet.absoluteFill} />
-      {/* Leaf accents */}
-      <View style={[styles.leaf, { top: -18, right: -14, transform: [{ rotate: '-30deg' }] }]}>
-        <Icon name="leaf" size={110} color="#CFEBC4" />
-      </View>
-      <View style={[styles.leaf, { top: 170, left: -40, transform: [{ rotate: '40deg' }] }]}>
-        <Icon name="leaf" size={80} color="#E1F2DA" />
-      </View>
 
       <SafeAreaView edges={['top']} style={{ flex: 1 }}>
         <Row style={{ justifyContent: 'flex-end', paddingHorizontal: spacing.lg, paddingTop: spacing.sm }} gap={6}>
@@ -62,7 +55,6 @@ export default function Welcome() {
 }
 
 const styles = StyleSheet.create({
-  leaf: { position: 'absolute' },
   lang: { paddingHorizontal: spacing.md, paddingVertical: 6, borderRadius: radius.pill, borderWidth: 1, borderColor: '#E8EAE7', backgroundColor: 'rgba(255,255,255,0.8)' },
   langActive: { backgroundColor: colors.primary, borderColor: colors.primary },
   brandBlock: { alignItems: 'center', paddingTop: spacing.lg, gap: spacing.sm },

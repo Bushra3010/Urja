@@ -2,7 +2,8 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 
-import { CartButton, ProductArt, ProductCard } from '@/components/domain';
+import { CartButton, ProductArt, ProductCard, showMessage } from '@/components/domain';
+import { bestOffer } from '@/components/store';
 import { Badge, Button, Card, EmptyState, Header, Icon, Notice, Rating, Row, Screen, SectionHeader, Stepper } from '@/components/ui';
 import { categories, products } from '@/data/catalog';
 import { useT } from '@/i18n';
@@ -40,15 +41,24 @@ export default function ProductDetail() {
         product.inStock ? (
           <Row gap={spacing.sm}>
             <Stepper value={qty} onChange={setQty} min={1} />
-            <Button style={{ flex: 1 }} variant="secondary" title={t('addToCart')} onPress={() => addToCart(product.id, qty)} />
+            <Button style={{ flex: 1 }} variant="orangeOutline" title={t('addToCart')} onPress={() => addToCart(product.id, qty)} />
             <Button
               style={{ flex: 1 }}
+              variant="orange"
               title={t('buyNow')}
-              onPress={() => router.push({ pathname: '/checkout', params: { buyNow: product.id, qty: String(qty) } })}
+              onPress={() => {
+                const offer = bestOffer(product);
+                router.push({ pathname: '/checkout', params: { buyNow: product.id, qty: String(qty), ...(offer ? { coupon: offer.coupon.code } : {}) } });
+              }}
             />
           </Row>
         ) : (
-          <Button title="Out of stock — notify me" variant="outline" icon="bell-outline" onPress={() => {}} />
+          <Button
+            title="Out of stock — notify me"
+            variant="outline"
+            icon="bell-outline"
+            onPress={() => showMessage('We will notify you', `You will get an SMS and app notification when ${product.name} is back in stock.`)}
+          />
         )
       }
     >

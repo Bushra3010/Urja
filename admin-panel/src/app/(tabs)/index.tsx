@@ -79,9 +79,6 @@ export default function Dashboard() {
             <Icon name="arrow-right" size={16} color="#fff" />
           </Pressable>
         </View>
-        <View style={styles.heroIcon}>
-          <Icon name="chart-line" size={60} color="rgba(255,255,255,0.9)" />
-        </View>
       </LinearGradient>
 
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md }}>
@@ -149,5 +146,4 @@ const styles = StyleSheet.create({
   hero: { flexDirection: 'row', alignItems: 'center', borderRadius: radius.xl, padding: spacing.xl, overflow: 'hidden' },
   heroTitle: { color: '#fff', fontSize: 28, fontWeight: '800', fontFamily: ff('800') },
   heroBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', backgroundColor: colors.accent, paddingHorizontal: spacing.md, paddingVertical: 8, borderRadius: radius.pill, marginTop: spacing.sm },
-  heroIcon: { width: 100, height: 100, borderRadius: 50, backgroundColor: 'rgba(255,255,255,0.14)', alignItems: 'center', justifyContent: 'center' },
 });

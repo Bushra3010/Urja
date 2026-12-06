@@ -1,6 +1,6 @@
 /**
  * URJA design tokens.
- * Style: Urbanist type, charcoal + sunflower yellow + lime on a soft grey canvas, pastel cards.
+ * Style: professional healthcare (Practo-like): Urbanist type, the logo's green and orange, flat white cards.
  * Every screen reads from here so the brand stays consistent and can be re-skinned in one place.
  */
 import {
@@ -13,47 +13,47 @@ import {
 } from '@expo-google-fonts/urbanist';
 
 export const colors = {
-  primary: '#1E2124', // charcoal
-  primaryDark: '#0F1113',
-  primaryLight: '#F1F2F0',
-  accent: '#F7B500', // sunflower yellow
-  accentLight: '#FFF5D6',
-  lime: '#A9C23A',
-  background: '#F3F4F2', // soft grey canvas
+  primary: '#1E8A3A', // logo green
+  primaryDark: '#146B2B',
+  primaryLight: '#E8F5EC',
+  accent: '#F47B20', // logo orange
+  accentLight: '#FFF1E6',
+  lime: '#1E8A3A',
+  background: '#F4F6F5', // light grey page
   surface: '#FFFFFF',
-  surfaceMuted: '#F1F2F0',
-  border: '#E8EAE7',
-  text: '#1A1C1E',
-  textMuted: '#7D8388',
-  textFaint: '#AEB3B7',
+  surfaceMuted: '#F2F4F3',
+  border: '#E3E7E5',
+  text: '#1C2430',
+  textMuted: '#667085',
+  textFaint: '#98A2B3',
   onPrimary: '#FFFFFF',
-  success: '#2BA84A',
-  successLight: '#E5F5E9',
-  warning: '#C98A00',
-  warningLight: '#FFF4D6',
-  danger: '#E5484D',
-  dangerLight: '#FDECEC',
-  info: '#3B82F6',
-  infoLight: '#E8F0FE',
-  online: '#3B82F6',
-  offline: '#B7791F',
-  overlay: 'rgba(20, 22, 24, 0.45)',
+  success: '#1E8A3A',
+  successLight: '#E8F5EC',
+  warning: '#B54708',
+  warningLight: '#FFF4E5',
+  danger: '#D92D20',
+  dangerLight: '#FEECEB',
+  info: '#175CD3',
+  infoLight: '#EAF2FF',
+  online: '#175CD3',
+  offline: '#B54708',
+  overlay: 'rgba(16, 24, 32, 0.45)',
 } as const;
 
+/** Flat brand fills (kept as two-stop arrays so existing gradient components render solid). */
 export const gradients = {
-  hero: ['#2E3337', '#141618'] as const, // charcoal
-  gold: ['#FFCB33', '#F5A700'] as const, // sunflower
-  lime: ['#D7DF4A', '#9BB72B'] as const, // arrow buttons
-  calm: ['#F7F8F6', '#F3F4F2'] as const,
+  hero: ['#1E8A3A', '#1E8A3A'] as const,
+  gold: ['#F47B20', '#F47B20'] as const,
+  lime: ['#1E8A3A', '#1E8A3A'] as const,
+  calm: ['#F4F6F5', '#F4F6F5'] as const,
 };
 
-/** Pastel card tints from the style reference (cycle through them for doctor cards). */
-export const pastels = ['#F7E7F3', '#E8EBF7', '#E4F3E8', '#FFF3D9'] as const;
+/** Card backgrounds: plain white, Practo-style. */
+export const pastels = ['#FFFFFF', '#FFFFFF', '#FFFFFF', '#FFFFFF'] as const;
 
 export const brand = {
-  charcoal: colors.primary,
-  yellow: colors.accent,
-  lime: colors.lime,
+  green: colors.primary,
+  orange: colors.accent,
 } as const;
 
 /** Urbanist files to load once at app start. */
@@ -91,7 +91,7 @@ const t = (fontSize: number, weight: Weight, extra?: { letterSpacing?: number })
 
 export const spacing = { xxs: 2, xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 24, xxxl: 32 } as const;
 
-export const radius = { sm: 8, md: 12, lg: 16, xl: 22, pill: 999 } as const;
+export const radius = { sm: 6, md: 10, lg: 12, xl: 16, pill: 999 } as const;
 
 export const font = {
   h1: t(27, '700', { letterSpacing: -0.3 }),
@@ -107,8 +107,8 @@ export const font = {
 export const shadow = {
   card: {
     shadowColor: '#1A1C1E',
-    shadowOpacity: 0.05,
-    shadowRadius: 14,
+    shadowOpacity: 0.04,
+    shadowRadius: 8,
     shadowOffset: { width: 0, height: 4 },
     elevation: 2,
   },

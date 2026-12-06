@@ -224,7 +224,7 @@ export function PaymentSheet({
 
 const styles = StyleSheet.create({
   date: { width: 60, paddingVertical: spacing.sm + 2, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, alignItems: 'center', gap: 2 },
-  dateSelected: { backgroundColor: colors.accent, borderColor: colors.accent },
+  dateSelected: { backgroundColor: colors.primary, borderColor: colors.primary },
   slotGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   slot: { width: '31.5%', paddingVertical: spacing.sm + 4, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, alignItems: 'center' },
   slotSelected: { backgroundColor: colors.primary, borderColor: colors.primary },

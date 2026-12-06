@@ -55,7 +55,7 @@ export default function Login() {
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={['top', 'bottom']}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
         <ScrollView contentContainerStyle={[styles.wrap, wide && styles.wrapWide]} keyboardShouldPersistTaps="handled">
-          <LinearGradient colors={['#FFF9E6', '#FFFFFF']} style={[styles.brand, wide && styles.brandWide]}>
+          <LinearGradient colors={['#FFFFFF', '#FFFFFF']} style={[styles.brand, wide && styles.brandWide]}>
             <Image source={brandImages.logo} style={wide ? styles.logoWide : styles.logo} resizeMode="contain" accessibilityLabel="Urja Ayurved Center" />
             <View style={styles.pill}>
               <Icon name="shield-account" size={16} color="#fff" />
@@ -111,7 +111,7 @@ export default function Login() {
 const styles = StyleSheet.create({
   wrap: { padding: spacing.lg, gap: spacing.xl, flexGrow: 1 },
   wrapWide: { flexDirection: 'row', alignItems: 'stretch', padding: spacing.xxxl, gap: spacing.xxxl, maxWidth: 1080, width: '100%', alignSelf: 'center' },
-  brand: { borderRadius: radius.xl, padding: spacing.xl, gap: spacing.md, alignItems: 'center', borderWidth: 1, borderColor: '#F3E8C4' },
+  brand: { borderRadius: radius.xl, padding: spacing.xl, gap: spacing.md, alignItems: 'center', borderWidth: 1, borderColor: colors.border },
   logo: { width: 210, height: 128 },
   logoWide: { width: 300, height: 180 },
   pill: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.primary, paddingHorizontal: spacing.md, paddingVertical: 6, borderRadius: radius.pill },

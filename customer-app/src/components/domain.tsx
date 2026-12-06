@@ -1,5 +1,4 @@
 /** Domain-specific building blocks: doctor & product cards, cart button, auth gate. */
-import { LinearGradient } from 'expo-linear-gradient';
 import { router, usePathname } from 'expo-router';
 import React, { useCallback } from 'react';
 import { Alert, Image, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
@@ -9,10 +8,10 @@ import { doctorPhoto, productImage } from '@/data/images';
 import { useT } from '@/i18n';
 import { isAvailableToday } from '@/services/scheduling';
 import { useApp } from '@/store/AppStore';
-import { colors, ff, font, gradients, pastels, radius, spacing } from '@/theme';
+import { colors, ff, font, pastels, radius, spacing } from '@/theme';
 import type { Doctor, Product } from '@/types';
 import { discountPct, initials, rupees } from '@/utils/format';
-import { Avatar, Badge, Card, Icon, Rating, Row } from './ui';
+import { Avatar, Badge, Button, Card, Icon, Rating, Row } from './ui';
 
 export function DoctorCard({ doctor, compact }: { doctor: Doctor; compact?: boolean }) {
   const t = useT();
@@ -79,18 +78,9 @@ export function pastelFor(id: string) {
   return pastels[(n - 1) % pastels.length];
 }
 
-/** Grey "Book Now" pill with the lime arrow button from the style reference. */
-export function BookNow({ onPress, label = 'Book Now' }: { onPress: () => void; label?: string }) {
-  return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} style={({ pressed }) => [styles.bookRow, pressed && { opacity: 0.85 }]}>
-      <View style={styles.bookPill}>
-        <Text style={[font.bodyStrong, { color: colors.text }]}>{label}</Text>
-      </View>
-      <LinearGradient colors={gradients.lime} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.arrow}>
-        <Icon name="arrow-top-right" size={22} color="#fff" />
-      </LinearGradient>
-    </Pressable>
-  );
+/** Primary "Book" action on doctor cards. */
+export function BookNow({ onPress, label = 'Book Appointment' }: { onPress: () => void; label?: string }) {
+  return <Button title={label} size="sm" onPress={onPress} />;
 }
 
 /** Round doctor photo, or initials when the doctor has no photo yet. */
@@ -215,11 +205,8 @@ export function finishAuth(next?: string) {
 
 const styles = StyleSheet.create({
   plus: { width: 30, height: 30, borderRadius: 15, backgroundColor: colors.lime, alignItems: 'center', justifyContent: 'center' },
-  pastel: { width: 136, padding: spacing.md, borderRadius: radius.lg, gap: 2 },
-  rateChip: { flexDirection: 'row', alignItems: 'center', gap: 3, backgroundColor: '#fff', paddingHorizontal: 7, paddingVertical: 3, borderRadius: radius.pill },
-  bookRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  bookPill: { flex: 1, alignItems: 'center', justifyContent: 'center', height: 48, borderRadius: radius.pill, backgroundColor: colors.surfaceMuted },
-  arrow: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
+  pastel: { width: 136, padding: spacing.md, borderRadius: radius.lg, gap: 2, borderWidth: 1, borderColor: colors.border },
+  rateChip: { flexDirection: 'row', alignItems: 'center', gap: 3, backgroundColor: colors.surfaceMuted, paddingHorizontal: 7, paddingVertical: 3, borderRadius: radius.pill },
   onlineDot: { position: 'absolute', bottom: 0, right: 0, width: 12, height: 12, borderRadius: 6, backgroundColor: '#2FBF55', borderWidth: 2, borderColor: '#fff' },
   heart: { position: 'absolute', top: 8, right: 8, width: 32, height: 32, borderRadius: 16, backgroundColor: 'rgba(255,255,255,0.92)', alignItems: 'center', justifyContent: 'center' },
   mrp: { color: colors.textFaint, textDecorationLine: 'line-through' },

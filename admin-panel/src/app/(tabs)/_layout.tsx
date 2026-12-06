@@ -53,7 +53,7 @@ export default function TabLayout() {
         tabBarPosition: wide ? 'left' : 'bottom',
         tabBarVariant: wide ? 'material' : 'uikit',
         tabBarLabelPosition: wide ? 'beside-icon' : 'below-icon',
-        tabBarActiveTintColor: colors.accent,
+        tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: '#9AA0A5',
         tabBarActiveBackgroundColor: wide ? colors.primaryLight : undefined,
         tabBarStyle: wide

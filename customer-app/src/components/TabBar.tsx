@@ -4,10 +4,10 @@
  */
 import { router, Tabs } from 'expo-router';
 import type React from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { colors } from '@/theme';
+import { colors, ff } from '@/theme';
 import { Icon } from './ui';
 
 type TabBarProps = Parameters<NonNullable<React.ComponentProps<typeof Tabs>['tabBar']>>[0];
@@ -45,8 +45,8 @@ export function TabBar({ state, emitter, navigateToTab }: TabBarProps) {
         accessibilityState={{ selected: focused }}
         hitSlop={4}
       >
-        <Icon name={focused ? item.iconActive : item.icon} size={27} color={focused ? colors.accent : '#9AA0A5'} />
-        <View style={[styles.dot, focused && { backgroundColor: colors.text }]} />
+        <Icon name={focused ? item.iconActive : item.icon} size={24} color={focused ? colors.primary : colors.textFaint} />
+        <Text style={[styles.label, focused && { color: colors.primary }]} numberOfLines={1}>{item.label}</Text>
       </Pressable>
     );
   };
@@ -76,12 +76,12 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     paddingTop: 10,
     paddingHorizontal: 8,
-    borderTopLeftRadius: 26,
-    borderTopRightRadius: 26,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
     boxShadow: '0 -6px 24px rgba(20, 22, 24, 0.07)',
   },
-  item: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 5, minHeight: 48 },
-  dot: { width: 5, height: 5, borderRadius: 3, backgroundColor: 'transparent' },
+  item: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 3, minHeight: 50 },
+  label: { fontSize: 11, fontWeight: '600', fontFamily: ff('600'), color: colors.textMuted },
   fab: {
     width: 62,
     height: 62,
@@ -91,7 +91,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginTop: -26,
     borderWidth: 5,
-    borderColor: colors.background,
-    boxShadow: '0 8px 18px rgba(20, 22, 24, 0.28)',
+    borderColor: colors.surface,
+    boxShadow: '0 4px 10px rgba(16, 24, 32, 0.18)',
   },
 });

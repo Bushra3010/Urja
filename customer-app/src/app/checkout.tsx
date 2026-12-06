@@ -15,13 +15,14 @@ import { rupees } from '@/utils/format';
 
 export default function Checkout() {
   const t = useT();
-  const { buyNow, qty } = useLocalSearchParams<{ buyNow?: string; qty?: string }>();
+  const { buyNow, qty, coupon: couponParam } = useLocalSearchParams<{ buyNow?: string; qty?: string; coupon?: string }>();
   const { cart, user, addresses, placeOrder, recordFailedPayment } = useApp();
   const requireAuth = useRequireAuth();
 
   const items: CartItem[] = useMemo(() => (buyNow ? [{ productId: buyNow, qty: Math.max(1, Number(qty) || 1) }] : cart), [buyNow, qty, cart]);
-  const [couponInput, setCouponInput] = useState('');
-  const [coupon, setCoupon] = useState<Coupon>();
+  // A product card's offer can pre-apply its coupon (?coupon=CODE) when the order qualifies.
+  const [coupon, setCoupon] = useState<Coupon | undefined>(() => (couponParam ? findCoupon(couponParam, priceCart(items).subtotal).coupon : undefined));
+  const [couponInput, setCouponInput] = useState(coupon?.code ?? '');
   const [couponError, setCouponError] = useState<string>();
   const priced = priceCart(items, coupon);
 

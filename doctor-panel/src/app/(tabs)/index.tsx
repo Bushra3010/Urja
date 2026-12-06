@@ -57,7 +57,7 @@ export default function Dashboard() {
         <Avatar label={initials(me.name)} size={52} source={doctorPhoto(me.id)} />
         <View style={{ flex: 1 }}>
           <Text style={[font.small, { color: colors.textMuted }]}>नमस्कार · {greeting}</Text>
-          <Text style={styles.name} numberOfLines={1}>{me.name.split(' ').slice(0, 2).join(' ')} 👋</Text>
+          <Text style={styles.name} numberOfLines={1}>{me.name.split(' ').slice(0, 2).join(' ')}</Text>
         </View>
         <Pressable onPress={() => router.push('/notifications')} accessibilityLabel={`Notifications, ${unread} unread`} style={styles.bell}>
           <Icon name="bell-outline" size={26} />
@@ -77,9 +77,6 @@ export default function Dashboard() {
               <Text style={[font.smallStrong, { color: '#fff' }]}>View schedule</Text>
               <Icon name="arrow-right" size={16} color="#fff" />
             </View>
-          </View>
-          <View style={styles.heroIcon}>
-            <Icon name="stethoscope" size={64} color="rgba(255,255,255,0.9)" />
           </View>
         </LinearGradient>
       </Pressable>
@@ -199,5 +196,4 @@ const styles = StyleSheet.create({
   hero: { flexDirection: 'row', alignItems: 'center', borderRadius: radius.xl, padding: spacing.xl, overflow: 'hidden' },
   heroTitle: { color: '#fff', fontSize: 24, fontWeight: '800', fontFamily: ff('800') },
   heroBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', backgroundColor: colors.accent, paddingHorizontal: spacing.md, paddingVertical: 8, borderRadius: radius.pill, marginTop: spacing.sm },
-  heroIcon: { width: 104, height: 104, borderRadius: 52, backgroundColor: 'rgba(255,255,255,0.14)', alignItems: 'center', justifyContent: 'center' },
 });

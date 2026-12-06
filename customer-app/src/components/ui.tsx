@@ -24,7 +24,7 @@ import {
 } from 'react-native';
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 
-import { colors, ff, font, gradients, radius, shadow, spacing } from '@/theme';
+import { colors, ff, font, radius, shadow, spacing } from '@/theme';
 
 export type IconName = React.ComponentProps<typeof MaterialCommunityIcons>['name'];
 
@@ -155,7 +155,7 @@ export function Divider({ style }: { style?: StyleProp<ViewStyle> }) {
 }
 
 // ---------- controls ----------
-type ButtonVariant = 'primary' | 'orange' | 'secondary' | 'outline' | 'ghost' | 'danger' | 'gold' | 'onDark';
+type ButtonVariant = 'primary' | 'orange' | 'orangeOutline' | 'secondary' | 'outline' | 'ghost' | 'danger' | 'gold' | 'onDark';
 
 export function Button({
   title,
@@ -207,13 +207,14 @@ export function Button({
 }
 
 const buttonVariants: Record<ButtonVariant, { bg: string; fg: string; border: string; gradient?: readonly [string, string] }> = {
-  primary: { bg: colors.primary, fg: colors.onPrimary, border: 'transparent', gradient: gradients.hero },
-  orange: { bg: colors.accent, fg: colors.text, border: 'transparent', gradient: gradients.gold },
+  primary: { bg: colors.primary, fg: colors.onPrimary, border: colors.primary },
+  orange: { bg: colors.accent, fg: '#fff', border: colors.accent },
+  orangeOutline: { bg: colors.surface, fg: colors.accent, border: colors.accent },
   secondary: { bg: colors.primaryLight, fg: colors.primary, border: colors.primaryLight },
   outline: { bg: 'transparent', fg: colors.primary, border: colors.primary },
   ghost: { bg: 'transparent', fg: colors.primary, border: 'transparent' },
   danger: { bg: colors.dangerLight, fg: colors.danger, border: colors.dangerLight },
-  gold: { bg: colors.accent, fg: colors.text, border: colors.accent },
+  gold: { bg: colors.accent, fg: '#fff', border: colors.accent },
   onDark: { bg: 'transparent', fg: '#fff', border: 'rgba(255,255,255,0.5)' },
 };
 
@@ -356,13 +357,13 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginBottom: spacing.xs },
   iconBtn: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: -spacing.xs },
-  card: { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: '#EEEFED', ...shadow.card },
+  card: { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, ...shadow.card },
   listItem: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.md, paddingHorizontal: spacing.lg },
   listIcon: { width: 38, height: 38, borderRadius: radius.md, backgroundColor: colors.primaryLight, alignItems: 'center', justifyContent: 'center' },
-  button: { minHeight: 52, borderRadius: radius.pill, paddingHorizontal: spacing.lg, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm, borderWidth: 1.5, overflow: 'hidden' },
+  button: { minHeight: 50, borderRadius: radius.md, paddingHorizontal: spacing.lg, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm, borderWidth: 1.5, overflow: 'hidden' },
   buttonSm: { minHeight: 40, paddingHorizontal: spacing.md },
-  chip: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, paddingHorizontal: spacing.lg, paddingVertical: spacing.sm + 2, borderRadius: radius.pill, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
-  chipSelected: { backgroundColor: colors.accent, borderColor: colors.accent },
+  chip: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, borderRadius: radius.md, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
+  chipSelected: { backgroundColor: colors.primary, borderColor: colors.primary },
   badge: { alignSelf: 'flex-start', paddingHorizontal: spacing.sm, paddingVertical: 3, borderRadius: radius.pill },
   input: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, paddingHorizontal: spacing.md, minHeight: 50 },
   inputText: { flex: 1, fontSize: 16, fontFamily: ff('500'), color: colors.text, paddingVertical: spacing.md },

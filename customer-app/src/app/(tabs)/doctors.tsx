@@ -12,8 +12,14 @@ import type { ConsultMode } from '@/types';
 
 export default function Doctors() {
   const t = useT();
-  const params = useLocalSearchParams<{ mode?: ConsultMode; city?: string }>();
-  const [query, setQuery] = useState('');
+  const params = useLocalSearchParams<{ mode?: ConsultMode; city?: string; q?: string }>();
+  const [query, setQuery] = useState(params.q ?? '');
+  // Speciality shortcuts from Home pass ?q=; follow them when the tab is reused.
+  const [lastQ, setLastQ] = useState(params.q);
+  if (params.q !== lastQ) {
+    setLastQ(params.q);
+    setQuery(params.q ?? '');
+  }
   const [city, setCity] = useState<string | undefined>(params.city);
   const [mode, setMode] = useState<ConsultMode | undefined>(params.mode);
   const [todayOnly, setTodayOnly] = useState(false);
@@ -53,7 +59,7 @@ export default function Doctors() {
         <Chip label="Available today" icon="calendar-today" selected={todayOnly} onPress={() => setTodayOnly(!todayOnly)} />
       </Row>
 
-      <Text style={[font.small, { color: colors.textMuted }]}>{list.length} doctors</Text>
+      <Text style={[font.small, { color: colors.textMuted }]}>{list.length} {list.length === 1 ? 'doctor' : 'doctors'}</Text>
       {list.length ? (
         list.map((d) => <DoctorCard key={d.id} doctor={d} />)
       ) : (
